@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1a100b">
-<meta name="description" content="12 款手機喝酒遊戲：懲罰轉盤、踩地雷、真心話大冒險、誰是臥底、終極密碼、吹牛、注音快答、急中生詞、瘋狂心臟病…一支手機傳著玩，免下載免註冊，聚會馬上開局。">
+<meta name="description" content="13 款手機喝酒遊戲：懲罰轉盤、踩地雷、真心話大冒險、誰是臥底、終極密碼、吹牛、注音快答、急中生詞、瘋狂心臟病、注音尋寶…一支手機傳著玩，免下載免註冊，聚會馬上開局。">
 <link rel="canonical" href="https://yoyoman-1.github.io/kanpai/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"乾杯遊戲機","url":"https://yoyoman-1.github.io/kanpai/","applicationCategory":"GameApplication","operatingSystem":"Any","inLanguage":"zh-TW","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"},"description":"12 款手機喝酒遊戲合集，一支手機傳著玩，免下載免註冊。"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"乾杯遊戲機","url":"https://yoyoman-1.github.io/kanpai/","applicationCategory":"GameApplication","operatingSystem":"Any","inLanguage":"zh-TW","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"},"description":"13 款手機喝酒遊戲合集，一支手機傳著玩，免下載免註冊。"}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="乾杯遊戲機">
-<meta property="og:title" content="乾杯遊戲機｜12 款手機喝酒遊戲，打開就能玩">
+<meta property="og:title" content="乾杯遊戲機｜13 款手機喝酒遊戲，打開就能玩">
 <meta property="og:description" content="懲罰轉盤、踩地雷、真心話大冒險、誰是臥底、吹牛…一支手機傳著玩，免下載免註冊，聚會喝酒馬上開局。">
 <meta property="og:url" content="https://yoyoman-1.github.io/kanpai/">
 <meta property="og:image" content="https://yoyoman-1.github.io/kanpai/og.png?v=9">
@@ -29,7 +29,7 @@ body { margin: 0; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
-<title>乾杯遊戲機｜12 款手機喝酒遊戲・懲罰轉盤、踩地雷、真心話大冒險</title>
+<title>乾杯遊戲機｜13 款手機喝酒遊戲・懲罰轉盤、踩地雷、真心話大冒險</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -395,6 +395,14 @@ textarea { resize: vertical; line-height: 1.5; }
 .lt-card.drawn .lt-face { background: var(--bc); box-shadow: 0 0 14px var(--bc); }
 .lt-card.miss { opacity: .35; }
 
+/* 注音尋寶 */
+.zf-card { align-self: center; width: min(62vw, 260px); aspect-ratio: 5 / 7; border: 0; padding: 0; border-radius: 22px; position: relative; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; box-shadow: 0 8px 0 rgba(0,0,0,.35); margin-top: 8px; }
+.zf-card.back { background: repeating-linear-gradient(45deg, #147a68 0 10px, #1a9480 10px 20px); border: 6px solid var(--paper); }
+.zf-card.back::after { content: "點我翻開"; position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 1.7rem; color: var(--paper); text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+.zf-card.face { background: var(--paper); color: #d62c2c; border: 6px solid #1fb89a; font-family: var(--display); font-size: clamp(8rem, 44vw, 11rem); line-height: 1; animation: zf-flip .4s cubic-bezier(.2,1.4,.4,1); }
+@keyframes zf-flip { from { transform: perspective(600px) rotateY(90deg); } to { transform: perspective(600px) rotateY(0); } }
+@media (prefers-reduced-motion: reduce) { .zf-card.face { animation: none; } }
+
 /* 瘋狂心臟病 */
 .ht-card { align-self: center; width: min(52vw, 224px); aspect-ratio: 5 / 7; border: 0; padding: 0; border-radius: 18px; position: relative; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; box-shadow: 0 8px 0 rgba(0,0,0,.35); }
 .ht-card.back { background: repeating-linear-gradient(45deg, #8e2226 0 9px, #a8292e 9px 18px); border: 6px solid var(--paper); }
@@ -500,7 +508,7 @@ function bindLegal() {
   const b = $('#share-btn');
   if (b) b.onclick = async () => {
     track('share_click');
-    const data = { title: '乾杯遊戲機', text: '今晚誰喝？12 款手機喝酒遊戲，打開就能玩', url: 'https://yoyoman-1.github.io/kanpai/' };
+    const data = { title: '乾杯遊戲機', text: '今晚誰喝？13 款手機喝酒遊戲，打開就能玩', url: 'https://yoyoman-1.github.io/kanpai/' };
     try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { return; }
     try { await navigator.clipboard.writeText(data.url); b.textContent = '已複製連結'; } catch (e) { b.textContent = data.url; }
   };
@@ -3102,6 +3110,67 @@ registerGame({
     });
     nextAct(); drawAct();
     drawTurn();
+  }
+});
+
+/* ---------- 13. 注音尋寶 ---------- */
+// 家裡找得到東西的注音（ㄅ 抱枕、報紙、保溫杯…），ㄦ 太少不放
+const ZF_ZY = [...'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩ'];
+registerGame({
+  id: 'zyhunt', name: '注音尋寶', en: 'ZHUYIN HUNT', color: '#5fe0c0', tag: '找東西 · 跑起來', ribbon: 'NEW', desc: '翻到ㄅ，每個人在家找一樣不重複的ㄅ東西，最後找到的喝', minPlayers: 2,
+  art(ctx, w, h) {
+    const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1fb89a'); g.addColorStop(1, '#0b3a35');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    rays(ctx, w / 2, h * 0.58, h, 22, 'rgba(255,255,255,.07)');
+    bubbles(ctx, w, h, 13, 16, 'rgba(255,255,255,.14)');
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const cw = w * 0.4, ch = cw * 1.4;
+    const card = (x, y, rot, face) => {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(ctx, -cw / 2 + cw * 0.04, -ch / 2 + cw * 0.06, cw, ch, cw * 0.1); ctx.fill();
+      ctx.fillStyle = face ? '#fffdf7' : '#147a68'; rr(ctx, -cw / 2, -ch / 2, cw, ch, cw * 0.1); ctx.fill();
+      ctx.strokeStyle = face ? '#1fb89a' : '#fffdf7'; ctx.lineWidth = cw * 0.05; rr(ctx, -cw / 2 + cw * 0.08, -ch / 2 + cw * 0.08, cw * 0.84, ch - cw * 0.16, cw * 0.07); ctx.stroke();
+      ctx.fillStyle = face ? '#d62c2c' : '#fffdf7';
+      ctx.font = `${Math.round(cw * (face ? 0.7 : 0.45))}px Huninn, "Noto Sans TC", sans-serif`; ctx.fillText(face ? 'ㄅ' : '?', 0, cw * 0.04);
+      ctx.restore();
+    };
+    card(w * 0.3, h * 0.5, -0.18, false);
+    card(w * 0.64, h * 0.47, 0.1, true);
+    const tag = (x, y, rot, t) => {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+      ctx.font = `${Math.round(w * 0.07)}px Huninn, "Noto Sans TC", sans-serif`;
+      const tw = ctx.measureText(t).width + w * 0.06;
+      ctx.fillStyle = '#ffe066'; rr(ctx, -tw / 2, -w * 0.05, tw, w * 0.1, w * 0.04); ctx.fill();
+      ctx.fillStyle = '#23140b'; ctx.fillText(t, 0, w * 0.005);
+      ctx.restore();
+    };
+    tag(w * 0.2, h * 0.73, -0.08, '抱枕');
+    tag(w * 0.48, h * 0.77, 0.06, '報紙');
+    tag(w * 0.78, h * 0.72, -0.05, '保溫杯');
+  },
+  mount(root) {
+    let bag = [], cur = '', open = false;
+    root.innerHTML = `
+      <div class="stack">
+        <button class="zf-card back" id="zf-card" aria-label="翻開卡片"></button>
+        <button class="btn big" id="zf-next">下一關</button>
+      </div>`;
+    const cardEl = $('#zf-card', root);
+    function deal() {
+      if (!bag.length) { bag = shuffle(ZF_ZY); if (bag[bag.length - 1] === cur) bag.unshift(bag.pop()); } // 新一輪第一張不跟上一張一樣
+      cur = bag.pop(); open = false;
+      cardEl.className = 'zf-card back'; cardEl.textContent = '';
+      cardEl.setAttribute('aria-label', '翻開卡片');
+    }
+    cardEl.onclick = () => {
+      if (open) return;
+      open = true; keepAwake();
+      cardEl.className = 'zf-card face'; cardEl.textContent = cur;
+      cardEl.setAttribute('aria-label', `注音 ${cur}`);
+      beep(700, 0.08, 'triangle'); buzz(30);
+    };
+    $('#zf-next', root).onclick = deal;
+    deal();
   }
 });
 
