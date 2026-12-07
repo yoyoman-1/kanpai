@@ -3114,10 +3114,10 @@ registerGame({
 });
 
 /* ---------- 13. 注音尋寶 ---------- */
-// 家裡找得到東西的注音（ㄅ 抱枕、報紙、保溫杯…），ㄦ 太少不放
+// 身邊找得到東西的注音（ㄅ 抱枕、報紙、保溫杯…），ㄦ 太少不放
 const ZF_ZY = [...'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩ'];
 registerGame({
-  id: 'zyhunt', name: '注音尋寶', en: 'ZHUYIN HUNT', color: '#5fe0c0', tag: '找東西 · 跑起來', ribbon: 'NEW', desc: '翻到ㄅ，每個人在家找一樣不重複的ㄅ東西，最後找到的喝', minPlayers: 2,
+  id: 'zyhunt', name: '注音尋寶', en: 'ZHUYIN HUNT', color: '#5fe0c0', tag: '找東西 · 跑起來', ribbon: 'NEW', desc: '翻到ㄅ，每個人在附近找一樣不重複的ㄅ東西，最後找到的喝', minPlayers: 2,
   art(ctx, w, h) {
     const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1fb89a'); g.addColorStop(1, '#0b3a35');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
