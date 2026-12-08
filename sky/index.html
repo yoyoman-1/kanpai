@@ -298,7 +298,7 @@ function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){
   if(bad){migMsg=Object.keys(S.tal).length>0;S.tal={};S.tp=Math.max(0,S.lvl-1-S.ocp)}}
 let migMsg=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const SC=[1000,2500,5000,10000,20000],st=()=>(S.star||{})[S.skin]||0,ocL=k=>(S.oc||{})[k]||0,ocC=n=>Math.round(2000*Math.pow(1.15,n));
+const SC=[1000,2500,5000,10000,20000],st=()=>(S.star||{})[S.skin]||0,ocL=k=>(S.oc||{})[k]||0,ocC=n=>Math.round(2000*Math.pow(1.15,n)),ocP=n=>2+Math.floor(n/10);
 const need=l=>20+l*6,R=id=>S.tal[id]||0,ship=()=>SHIPS.find(k=>k.id===S.skin)||SHIPS[0],has=id=>S.skin===id||S.skin==='apex';
 const AM=()=>ship().atk*(1+.06*st()+.02*ocL('a'))*(1+.2*R('dmg')+(R('b1')?.1:0))*(1+.04*R('grow')*(G&&mode==='play'?G.t/60:0))*(G&&ql('chip','berserk')?Math.min(1.6,1+[0,.15,.2,.25][ql('chip','berserk')]*(G.p.max-G.p.hp)):1);
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -703,11 +703,11 @@ function hangar(){show('hangar');$('#h-gold').textContent='● '+S.gold;
     +(s<5?`<button data-m="star" ${S.gold<SC[s]?'disabled':''}>升到 ${s+1} 星（● ${SC[s]}）</button>`:'<p class="sub">已滿星</p>')
     +`<h3>超頻改裝</h3>`+(full?`<p class="sub">可無限升級，每級貴 15%。</p><button data-m="a" ${S.gold<ocC(oa)?'disabled':''}>火力超頻 Lv${oa}→${oa+1}：傷害 +2%（● ${ocC(oa)}）</button><button data-m="r" ${S.gold<ocC(orr)?'disabled':''}>射速超頻 Lv${orr}→${orr+1}：射速 +1.5%（● ${ocC(orr)}）</button>`
     :'<p class="sub">天賦第 1～6 層全部點滿後開放：火力、射速可無限升級。</p>')
-    +(all?`<p class="sub">天賦樹全滿，多出來的天賦點（剩 ${S.tp} 點）可以 2 點換 1 級超頻。</p><button data-m="pa" ${S.tp<2?'disabled':''}>用 2 天賦點：火力超頻 +1</button><button data-m="pr" ${S.tp<2?'disabled':''}>用 2 天賦點：射速超頻 +1</button>`:'');
+    +(all?`<p class="sub">天賦樹全滿，多出來的天賦點（剩 ${S.tp} 點）可以換超頻：從 2 點起跳，超頻每 10 級多 1 點。</p><button data-m="pa" ${S.tp<ocP(oa)?'disabled':''}>用 ${ocP(oa)} 天賦點：火力超頻 Lv${oa}→${oa+1}</button><button data-m="pr" ${S.tp<ocP(orr)?'disabled':''}>用 ${ocP(orr)} 天賦點：射速超頻 Lv${orr}→${orr+1}</button>`:'');
   for(const b of document.querySelectorAll('#skins .card')){const c=b.querySelector('canvas').getContext('2d');drawShip(c,96,96,130,SHIPS.find(k=>k.id===b.dataset.k),0)}}
 $('#mod').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b||b.disabled)return;const m=b.dataset.m;
   if(m==='star'){const s=st();if(s>=5||S.gold<SC[s])return;S.gold-=SC[s];S.star=S.star||{};S.star[S.skin]=s+1;toast(`${ship().n} 升到 ${s+1} 星`)}
-  else if(m==='pa'||m==='pr'){if(S.tp<2||!TAL.every(t=>R(t.id)>=t.m))return;const k=m[1];S.tp-=2;S.ocp=(S.ocp||0)+2;S.oc=S.oc||{};S.oc[k]=ocL(k)+1;toast((k==='a'?'火力':'射速')+'超頻 Lv'+S.oc[k])}
+  else if(m==='pa'||m==='pr'){const k=m[1],c=ocP(ocL(k));if(S.tp<c||!TAL.every(t=>R(t.id)>=t.m))return;S.tp-=c;S.ocp=(S.ocp||0)+c;S.oc=S.oc||{};S.oc[k]=ocL(k)+1;toast((k==='a'?'火力':'射速')+'超頻 Lv'+S.oc[k])}
   else{const n=ocL(m);if(S.gold<ocC(n))return;S.gold-=ocC(n);S.oc=S.oc||{};S.oc[m]=n+1;toast((m==='a'?'火力':'射速')+'超頻 Lv'+(n+1))}
   sfx('lvl');save();hangar()});
 function partsUI(){const own=q=>!q.p||S.parts.includes(q.s+':'+q.id);
@@ -766,7 +766,7 @@ function tile(id,col,ic,r,m,ok,sel,req,label){const[x,y]=POS[id].map(v=>v*CL+2),
   const fr=sel?'#fff':req?'#ff8a3d':mx?'#ffd166':ok&&!lit?col:null;
   if(fr)o+=`<rect x="${x-2}" y="${y-2}" width="${s+4}" height="${s+4}" fill="none" stroke="${fr}" stroke-width="2"${req&&!sel?' stroke-dasharray="4 4"':''}/>`;
   return o+'</g>'}
-function talent(){show('talent');$('#t-pts').textContent=S.tp+(S.tp>=2&&TAL.every(t=>R(t.id)>=t.m)?'（全滿，可到機庫換超頻）':'');
+function talent(){show('talent');$('#t-pts').textContent=S.tp+(S.tp>=2+Math.floor(Math.min(ocL('a'),ocL('r'))/10)&&TAL.every(t=>R(t.id)>=t.m)?'（全滿，可到機庫換超頻）':'');
   const st=TAL.find(x=>x.id===tsel),rq=new Set(treq(st));let ln='',nd='';
   for(const t of TAL){const pa=tparent(t);if(pa)ln+=dots(pa,t.id,R(t.id)>0,tcol(t))}
   for(const t of TAL){const r=R(t.id);nd+=tile(t.id,tcol(t),t.ic||(isX(t)?'x':t.b),r,t.m,unlocked(t),tsel===t.id,rq.has(t.id),`${t.n} ${r}/${t.m}`)}
