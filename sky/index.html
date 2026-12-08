@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>星翼突擊｜直向射擊肉鴿</title>
-<meta name="description" content="自動射擊的直向飛機射擊遊戲：躲彈幕、打三種魔王、點 48 格天賦樹、收集 7 架戰機。死掉可以花金幣原地復活。免下載，手機電腦都能玩。">
+<meta name="description" content="自動射擊的直向飛機射擊遊戲：躲彈幕、打三種魔王、點 56 格天賦樹、收集 7 架戰機。死掉可以花金幣原地復活。免下載，手機電腦都能玩。">
 <meta property="og:title" content="星翼突擊｜直向射擊肉鴿">
 <meta property="og:description" content="躲彈幕、打魔王、點天賦樹。你能撐幾分鐘？">
 <meta property="og:image" content="https://yoyoman-1.github.io/kanpai/sky/og.png">
@@ -12,6 +12,7 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="7116ffc5-6612-4917-9ff3-f57cf074b807"></script>
+<meta name="claude:search" content="直向自動射擊的網頁飛機遊戲，屬於彈幕射擊加肉鴿（roguelite）類型。玩家拖曳戰機躲子彈、打菁英與三種魔王，局後用金幣買戰機、點像素格子天賦樹。深藍星空背景配手繪扁平風戰機。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -174,7 +175,7 @@ const TAL=[
   {id:'ricochet',b:6,l:1,n:'反彈彈',d:'主砲子彈帶點角度散開，碰到左右邊緣反彈，最多 1/2 次',m:2},
   {id:'laser',b:6,l:2,n:'雷射炮',d:'每 8/6/4.5 秒自動發射雷射：消除範圍內敵彈、每秒 6 倍傷害，3 級更寬',m:3},
   {id:'chain',b:6,l:3,n:'連鎖彈',d:'命中後轉向 200px 內另一隻敵人，最多 1/2 次，每次傷害 ×0.8',m:2},
-  {id:'bomb',b:2,l:4,n:'清屏炸彈',d:'每局 1/2 顆。按右下按鈕或 B／空白鍵：清除敵彈、全畫面敵人受 15 倍傷害、1 秒無敵',m:2,ic:'bomb'},
+  {id:'bomb',b:2,l:4,n:'清屏炸彈',d:'每局 2/3 顆，擊敗魔王再補 1 顆。按右下按鈕或 B／空白鍵：清除敵彈、畫面內雜兵（含菁英）全滅、魔王扣 12% 血、2 秒無敵',m:2,ic:'bomb'},
   {id:'pierce',b:0,l:4,n:'貫穿彈',d:'主砲子彈多穿透 1/2 個敵人',m:2},
   {id:'execute',b:0,l:5,n:'斬殺',d:'對血量低於 30% 的敵人傷害 +50%/+100%',m:2},
   {id:'overdrive',b:1,l:4,n:'超載',d:'每 20 秒進入超載：射速 ×2，持續 4/6 秒',m:2},
@@ -193,6 +194,14 @@ const TAL=[
   {id:'wingHome',b:7,l:3,n:'僚機飛彈',d:'僚機改射追蹤飛彈（1.5 倍傷害、射得較慢）',m:1},
   {id:'wingGuard',b:7,l:4,n:'護衛僚機',d:'僚機周圍產生護盾圈，擋下靠近的敵彈',m:1},
   {id:'wing34',b:7,l:5,n:'僚機中隊',d:'再多 2 架僚機（最多 4 架）',m:1},
+  {id:'slayer',b:0,l:6,n:'巨獸剋星',d:'對菁英與魔王傷害 +25%/+50%',m:2},
+  {id:'grow',b:1,l:6,n:'越戰越勇',d:'每存活 1 分鐘，傷害 +4%/+8%（不封頂）',m:2},
+  {id:'fort',b:2,l:6,n:'堡壘',d:'生命 +1，每擊敗一隻魔王回 1/2 血',m:2},
+  {id:'tiny',b:3,l:6,n:'極小判定',d:'被子彈打中的判定點縮小 20%/40%',m:2},
+  {id:'rearPow',b:4,l:6,n:'後方火網',d:'尾砲與尾流地雷傷害 +50%/+100%',m:2},
+  {id:'hazard',b:5,l:6,n:'高危津貼',d:'第 5 分鐘後，擊墜掉落的金幣 ×1.5/×2',m:2},
+  {id:'rail',b:6,l:6,n:'軌道砲',d:'每 10/7 秒從天而降，打擊畫面上血最多的敵人，造成 40 倍傷害',m:2},
+  {id:'ace',b:7,l:6,n:'王牌僚機',d:'僚機傷害再 +40%/+80%',m:2},
   {id:'b1',a:0,n:'彈幕專精',d:'傷害 +10%、射速 +10%',m:1},
   {id:'b2',a:1,n:'反擊護盾',d:'護盾破裂時向四周射出 12 發子彈',m:1},
   {id:'b3',a:2,n:'緊急迴避',d:'受傷後 2 秒移速 +50%',m:1},
@@ -200,8 +209,8 @@ const TAL=[
   {id:'b5',a:4,n:'拾荒者',d:'後方敵人掉落加倍',m:1},
   {id:'b6',a:5,n:'賞金爆擊',d:'致命一擊擊殺時額外 +1 金幣',m:1},
   {id:'b7',a:6,a2:7,n:'協同射擊',d:'僚機射速 +40%',m:1},
-  {id:'b8',a:0,a2:2,xl:4,n:'超級炸彈',d:'清屏炸彈傷害 ×2，每局多 1 顆',m:1}];
-const isX=t=>t.a!==undefined,cost=t=>isX(t)?2:[0,1,1,2,2,3][t.l],ly=(b,l)=>TAL.find(t=>t.b===b&&t.l===l);
+  {id:'b8',a:0,a2:2,xl:4,n:'超級炸彈',d:'炸彈對魔王傷害 ×2（24%），每局多 1 顆',m:1}];
+const isX=t=>t.a!==undefined,cost=t=>isX(t)?2:[0,1,1,2,2,3,3][t.l],ly=(b,l)=>TAL.find(t=>t.b===b&&t.l===l);
 const xr=t=>[ly(t.a,t.xl||2),ly(t.a2??(t.a+1)%6,t.xl||2)];
 const ET={drone:{hp:2,r:16,sp:150,xp:1,g:.35,w:40},zig:{hp:3,r:16,sp:115,xp:2,g:.45,w:44},
   shoot:{hp:5,r:18,sp:80,xp:3,g:.6,w:44},tank:{hp:12,r:28,sp:60,xp:6,g:1,w:64},boss:{hp:70,r:56,sp:60,xp:40,g:1,w:160},
@@ -226,7 +235,7 @@ function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){
 let migMsg=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const need=l=>20+l*6,R=id=>S.tal[id]||0,ship=()=>SHIPS.find(k=>k.id===S.skin)||SHIPS[0],has=id=>S.skin===id||S.skin==='apex';
-const AM=()=>ship().atk*(1+.2*R('dmg')+(R('b1')?.1:0));
+const AM=()=>ship().atk*(1+.2*R('dmg')+(R('b1')?.1:0))*(1+.04*R('grow')*(G&&mode==='play'?G.t/60:0));
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 load();
 
@@ -294,11 +303,11 @@ function drawSky(dt){
 /* ---------- game state ---------- */
 let mode='home',G=null,clock=0;
 function newGame(){
-  const hp=4+R('hp')+ship().hp;
+  const hp=4+R('hp')+ship().hp+(R('fort')?1:0);
   G={t:0,kills:0,gold:0,xp:0,lv0:S.lvl,spawn:1,nextBoss:75,bn:0,shake:0,fz:0,
     p:{x:W/2,y:H-130,hp,max:hp,inv:1.5,ev:0,fire:0,rfire:0,gf:0,mf:.6,reg:0,rg:0,sh:R('shield')>0,scd:0},
-    ph:1,flk:9,flash:0,bombs:R('bomb')+R('b8'),lz:{s:0,t:[0,8,6,4.5][R('laser')],k:0},
-    od:{t:20,a:0},dk:0,ms:1,mt:1,nv:[0,12,9][R('nova')],nr:0,rv:0,rs:0,mn:[],
+    ph:1,flk:9,flash:0,bombs:(R('bomb')?R('bomb')+1:0)+R('b8'),lz:{s:0,t:[0,8,6,4.5][R('laser')],k:0},
+    od:{t:20,a:0},dk:0,ms:1,mt:1,nv:[0,12,9][R('nova')],nr:0,rv:0,rs:0,mn:[],rt:[0,10,7][R('rail')],rl:[],
     wm:Array.from({length:Math.min(4,R('wing')+2*R('wing34'))},()=>({x:W/2,y:H-110,f:Math.random()*.3})),
     pb:[],eb:[],en:[],dr:[],fx:[],warn:[]};
 }
@@ -312,13 +321,13 @@ function bossFire(e,dt,p){const ph=phase();
       else{e.bq=ph>=6?9:6;e.cd=1.6}}
     if(e.bq>0){e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=.09;e.bq--;ebul(e.x,e.y+30,Math.atan2(p.y-e.y,p.x-e.x),260)}}}}
 const phase=()=>G.t<60?1:G.t<120?2:G.t<180?3:G.t<240?4:G.t<300?5:G.t<420?6:7,ov=()=>Math.min(8,Math.max(0,(G.t-300)/60));
-const PT=['','','側翼包夾、扇形彈','環形砲台、衝刺機','螺旋機、雷射砲台','菁英敵人、雙魔王、彈速提升','狂潮：敵人更密、魔王更頻繁、菁英更多','地獄：彈幕更快更密，之後每分鐘持續變強'];
+const PT=['','','側翼包夾、扇形彈','環形砲台、衝刺機','螺旋機、雷射砲台','菁英敵人、雙魔王、彈速提升','狂潮：敵人更密、魔王更頻繁、菁英更多','地獄：彈幕更快更密，敵人血量每分鐘 +15% 不封頂'];
 function ebul(x,y,a,v){v*=(phase()>=5?1.15:1)*(1+.04*ov())*(1-.1*R('slow'));G.eb.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:5})}
 function pick(){const t=G.t,ph=phase(),p=['drone','drone','zig'];if(t>=30)p.push('shoot');if(t>=50)p.push('tank','drone');if(ph>=3)p.push('ring','dash');if(ph>=4)p.push('spiral','beam');return p[Math.random()*p.length|0]}
-function spawnE(type,x,rear,noEl){const d=ET[type],m=(1+G.t/70)*(1+.12*ov());
+function spawnE(type,x,rear,noEl){const d=ET[type],m=(1+G.t/70)*Math.pow(1.15,Math.max(0,(G.t-300)/60));
   const e={type,x,bx:x,y:rear?H+40:type==='dash'?10:-40,hp:d.hp*m,max:d.hp*m,r:d.r,sp:type==='dash'?700:d.sp*(1+G.t/400),rear,age:0,cd:1+Math.random()*1.5,fl:0,bn:0,bd:0,
     ty:type==='ring'?120+Math.random()*140:type==='spiral'?150+Math.random()*150:60,ht:0,sa:0};
-  if(!noEl&&type!=='boss'&&phase()>=5&&Math.random()<Math.min(.6,.25+.06*ov())){e.el=['shield','fast','split'][Math.random()*3|0];e.hp*=2.5;e.max=e.hp;if(e.el==='shield')e.sh=3;if(e.el==='fast')e.sp*=1.5}
+  if(!noEl&&type!=='boss'&&phase()>=5&&Math.random()<Math.min(.45,.2+.05*ov())){e.el=['shield','fast','split'][Math.random()*3|0];e.hp*=1.8;e.max=e.hp;if(e.el==='shield')e.sh=2;if(e.el==='fast')e.sp*=1.5}
   G.en.push(e);return e}
 let AC=null,MG=null,nzb=null;const VG=()=>[0,.35,.7,1,1.5][S.vol];const SL={};
 function au(){if(!S.vol)return null;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.connect(AC.destination)}catch(e){return null}}MG.gain.value=VG();if(AC.state==='suspended')AC.resume();return AC}
@@ -347,13 +356,15 @@ function heal(m){const p=G.p;if(p.hp<p.max){p.hp++;toast(m)}}
 function kill(e,drop,crit){sfx(e.type==='boss'?'big':'boom');boom(e.x,e.y,e.type==='boss'?'#ffd166':'#ff8a3d',e.type==='boss'?60:14);if(!drop)return;
   G.kills++;if(R('frenzy'))G.fz=2;if(R('drain')&&++G.dk>=[0,60,40][R('drain')]){G.dk=0;heal('能量吸收 +1 血')}
   if(e.el==='split')for(const s of[-1,1])spawnE('drone',e.x+s*16,false,1).y=e.y;
-  const d=ET[e.type],gm=(1+.2*R('greed'))*(has('eagle')?1.5:1),pg=Math.min(1,d.g+.15+.15*R('luck')),dm=e.rear&&R('b5')?2:1;
+  const d=ET[e.type],gm=(1+.2*R('greed'))*(has('eagle')?1.5:1)*(G.t>=300?1+.5*R('hazard'):1),pg=Math.min(1,d.g+.15+.15*R('luck')),dm=e.rear&&R('b5')?2:1;
   for(let j=0;j<dm;j++)for(let i=0;i<(e.type==='boss'?10:1);i++){
     G.dr.push({x:e.x+(Math.random()-.5)*e.r,y:e.y+(Math.random()-.5)*e.r,k:'xp',v:Math.ceil(d.xp/(e.type==='boss'?10:1))});
     if(Math.random()<pg)G.dr.push({x:e.x+(Math.random()-.5)*e.r*1.5,y:e.y,k:'g',v:Math.max(1,Math.round((1+Math.random()*2)*gm*1.5))})}
+  if(e.type==='boss'&&R('bomb')){G.bombs++;bombUI()}
+  if(e.type==='boss')for(let i=0;i<R('fort');i++)heal('堡壘 +1 血');
   if(e.type==='boss')for(let i=0;i<8;i++)G.dr.push({x:e.x+(Math.random()-.5)*80,y:e.y+(Math.random()-.5)*40,k:'g',v:Math.round(7*gm)});
   if(crit&&R('b6'))G.dr.push({x:e.x,y:e.y,k:'g',v:1})}
-function hitE(e,b){if(e.sh>0){e.sh--;e.fl=.06;boom(e.x,e.y,'#4f8fff',4);return}let d=b.d;const cr=Math.random()<.12*R('crit');if(cr)d*=2;if(e.hp<e.max*.3)d*=1+.5*R('execute');if(e.rear)d*=1+.3*R('rearDmg');
+function hitE(e,b){if(e.sh>0){e.sh--;e.fl=.06;boom(e.x,e.y,'#4f8fff',4);return}let d=b.d;const cr=Math.random()<.12*R('crit');if(cr)d*=2;if(e.hp<e.max*.3)d*=1+.5*R('execute');if(e.rear)d*=1+.3*R('rearDmg');if(e.el||e.type==='boss')d*=1+.25*R('slayer');
   e.hp-=d;e.fl=.06;sfx('hit');if(b.bn){e.bn=2;e.bd=b.bn}if(cr)boom(e.x,e.y,'#ffd166',4);if(e.hp<=0)kill(e,true,cr)}
 
 /* ---------- input ---------- */
@@ -367,8 +378,8 @@ cv.addEventListener('pointermove',e=>{if(!drag||mode!=='play')return;const k=W/w
   p.x=Math.max(20,Math.min(W-20,p.x+(e.clientX-drag.x)*k*1.2));p.y=Math.max(40,Math.min(H-30,p.y+(e.clientY-drag.y)*k*1.2));drag={x:e.clientX,y:e.clientY}});
 function useBomb(){if(mode!=='play'||G.bombs<=0)return;G.bombs--;
   for(const b of G.eb)boom(b.x,b.y,'#fff',2);G.eb=[];
-  for(const e of G.en)if(e.hp>0&&e.y>-30&&e.y<H+30)hitE(e,{d:15*AM()*(R('b8')?2:1)});
-  G.p.inv=Math.max(G.p.inv,1);G.flash=.4;G.shake=.5;sfx('bomb');bombUI()}
+  for(const e of G.en)if(e.hp>0&&e.y>-30&&e.y<H+30){e.sh=0;if(e.type==='boss'){e.hp-=e.max*(R('b8')?.24:.12);e.fl=.06;if(e.hp<=0)kill(e,true)}else{e.hp=0;kill(e,true)}}
+  G.p.inv=Math.max(G.p.inv,2);G.flash=.4;G.shake=.5;sfx('bomb');bombUI()}
 function bombUI(){const b=$('#bomb'),on=mode==='play'&&G&&R('bomb')>0;b.style.display=on?'block':'none';if(on){b.innerHTML='炸彈<br>×'+G.bombs;b.disabled=G.bombs<=0}}
 const endDrag=()=>{drag=null};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 
@@ -389,18 +400,21 @@ function update(dt){
     if(R('quad'))for(const s of[-1,1])mk(p.x+s*22,p.y-16,0,-720,am);
     for(let i=1;i<=R('spread');i++)for(const s of[-1,1])mk(p.x,p.y-14,s*Math.sin(i*.22)*720,-Math.cos(i*.22)*720,am*.7)}
   if(R('rear')){p.rfire-=dt;if(p.rfire<=0){p.rfire=[0,.9,.6,.4][R('rear')];
-    for(const a of R('b4')?[-.3,0,.3]:[0])G.pb.push({x:p.x,y:p.y+20,vx:Math.sin(a)*620,vy:Math.cos(a)*620,d:am,c:'#5fe1ff',pl:1,bn:0,hm:R('rearHome'),an:Math.PI/2-a})}}
+    for(const a of R('b4')?[-.3,0,.3]:[0])G.pb.push({x:p.x,y:p.y+20,vx:Math.sin(a)*620,vy:Math.cos(a)*620,d:am*(1+.5*R('rearPow')),c:'#5fe1ff',pl:1,bn:0,hm:R('rearHome'),an:Math.PI/2-a})}}
   if(R('missile')){G.ms-=dt;if(G.ms<=0){G.ms=[0,2,1.5,1][R('missile')];G.pb.push({x:p.x,y:p.y-20,vx:0,vy:-420,d:2*am,c:'#ff6fae',hm:1,an:-Math.PI/2,pl:1,bn:0})}}
   if(R('mine')){G.mt-=dt;if(G.mt<=0){G.mt=[0,3,2][R('mine')];G.mn.push({x:p.x,y:p.y+26,t:8})}}
   for(const m of G.mn){m.y+=40*dt;m.t-=dt;
     if(G.en.some(e=>e.hp>0&&Math.hypot(e.x-m.x,e.y-m.y)<e.r+14)){m.t=0;boom(m.x,m.y,'#3fd8e0',18);
-      for(const e of G.en)if(e.hp>0&&Math.hypot(e.x-m.x,e.y-m.y)<80+e.r)hitE(e,{d:6*am})}}
+      for(const e of G.en)if(e.hp>0&&Math.hypot(e.x-m.x,e.y-m.y)<80+e.r)hitE(e,{d:6*am*(1+.5*R('rearPow'))})}}
   G.mn=G.mn.filter(m=>m.t>0&&m.y<H+20);
+  if(R('rail')){G.rt-=dt;if(G.rt<=0){let t=null;for(const e of G.en)if(e.hp>0&&e.y>0&&e.y<H&&(!t||e.hp>t.hp))t=e;
+    if(t){G.rt=[0,10,7][R('rail')];G.rl.push({x:t.x,y:t.y,t:.35});sfx('laser');boom(t.x,t.y,'#ff6fae',16);t.sh=0;hitE(t,{d:40*am})}else G.rt=.5}}
+  for(const l of G.rl)l.t-=dt;G.rl=G.rl.filter(l=>l.t>0);
   if(R('nova')){G.nv-=dt;if(G.nv<=0){G.nv=[0,12,9][R('nova')];G.nr=.4;sfx('nova');G.nx=p.x;G.ny=p.y;
     for(const b of G.eb)if(Math.hypot(b.x-p.x,b.y-p.y)<160)b.dead=1;
     for(const e of G.en)if(e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<160+e.r)hitE(e,{d:8*am})}}
   G.nr-=dt;
-  const wr=R('b7')?1.4:1,wd=am*(.4+.2*R('wingDmg'));
+  const wr=R('b7')?1.4:1,wd=am*(.4+.2*R('wingDmg'))*(1+.4*R('ace'));
   G.wm.forEach((w,i)=>{const k=Math.min(1,dt*10);w.x+=(p.x+WO[i][0]-w.x)*k;w.y+=(p.y+WO[i][1]-w.y)*k;w.f-=dt;
     if(w.f<=0){if(R('wingHome')){w.f=.7/wr;G.pb.push({x:w.x,y:w.y-12,vx:0,vy:-420,d:1.5*wd,c:'#c9d3ea',hm:1,an:-Math.PI/2,pl:1,bn:0})}
       else{w.f=.35/wr;G.pb.push({x:w.x,y:w.y-12,vx:0,vy:-720,d:wd,c:'#c9d3ea',pl:1,bn:0})}}});
@@ -461,7 +475,7 @@ function update(dt){
         if(b.pl>1)b.pl--;else if(!c){b.dead=1;break}}}}
   for(const b of G.eb){b.x+=b.vx*dt;b.y+=b.vy*dt;
     if(R('wingGuard')&&G.wm.some(w=>Math.hypot(b.x-w.x,b.y-w.y)<30+b.r)){b.dead=1;boom(b.x,b.y,'#c9d3ea',3);continue}
-    if(Math.hypot(b.x-p.x,b.y-p.y)<5+b.r){b.dead=1;hurt()}}
+    if(Math.hypot(b.x-p.x,b.y-p.y)<5*(1-.2*R('tiny'))+b.r){b.dead=1;hurt()}}
   const on=o=>!o.dead&&o.x>-60&&o.x<W+60&&o.y>-60&&o.y<H+60;
   G.pb=G.pb.filter(on);G.eb=G.eb.filter(on);G.en=G.en.filter(e=>e.hp>0&&e.y>-80&&e.y<H+80&&e.x>-200&&e.x<W+200);
   // drops
@@ -491,6 +505,7 @@ function render(dt){
   cx.lineWidth=4;cx.lineCap='round';
   for(const b of G.pb){cx.strokeStyle=b.c;cx.beginPath();cx.moveTo(b.x,b.y);cx.lineTo(b.x-b.vx*.022,b.y-b.vy*.022);cx.stroke()}
   for(const b of G.eb){cx.fillStyle='#ff3d6e';cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(b.x,b.y,b.r*.4,0,7);cx.fill()}
+  for(const l of G.rl){cx.globalAlpha=l.t/.35;cx.fillStyle='#ff6fae';cx.fillRect(l.x-9,0,18,l.y);cx.fillStyle='#fff';cx.fillRect(l.x-3,0,6,l.y)}cx.globalAlpha=1;
   for(const f of G.fx){cx.globalAlpha=Math.min(1,f.t*2);cx.fillStyle=f.col;cx.fillRect(f.x-2,f.y-2,4,4)}cx.globalAlpha=1;
   for(const w of G.warn){const a=.5+.5*Math.sin(clock*20);cx.fillStyle=`rgba(255,77,109,${a})`;cx.beginPath();cx.moveTo(w.x,H-34);cx.lineTo(w.x-14,H-10);cx.lineTo(w.x+14,H-10);cx.fill();
     if(R('radar')){cx.strokeStyle='rgba(255,77,109,.35)';cx.lineWidth=2;cx.setLineDash([6,8]);cx.beginPath();cx.moveTo(w.x,H-34);cx.lineTo(w.x,H*(.4+.6*w.t/w.full));cx.stroke();cx.setLineDash([])}}
@@ -573,6 +588,7 @@ const POS={core:[5,6],dmg:[4,5],crit:[3,3],spread:[2,1],pierce:[1,0],execute:[0,
   hp:[6,6],shield:[8,5],ifr:[9,6],bomb:[9,7],regen:[10,7],move:[6,7],magnet:[8,8],dodge:[8,10],drain:[10,10],slow:[10,12],
   radar:[4,7],rear:[5,9],rearDmg:[3,11],mine:[3,12],rearHome:[1,12],greed:[4,6],scholar:[2,5],luck:[1,7],interest:[0,8],reviveDisc:[0,10],
   ricochet:[5,5],laser:[5,3],chain:[5,1],missile:[6,0],nova:[7,1],wing:[5,7],wingDmg:[5,8],wingHome:[3,8],wingGuard:[2,9],wing34:[2,11],
+  slayer:[0,0],grow:[9,0],fort:[10,8],tiny:[9,12],rearPow:[0,12],hazard:[0,11],rail:[7,0],ace:[2,12],
   b1:[4,1],b2:[9,4],b3:[9,9],b4:[6,11],b5:[1,10],b6:[1,3],b7:[8,12],b8:[10,3]};
 const tcol=t=>isX(t)?XC:BR[t.b][1],tic=t=>isX(t)?'book':BI[t.b];
 const shade=(h,f)=>{const n=parseInt(h.slice(1),16);return'rgb('+[n>>16,n>>8&255,n&255].map(v=>Math.round(f<1?v*f:v+(255-v)*(f-1)))+')'};
