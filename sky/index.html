@@ -44,7 +44,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 .go{background:linear-gradient(180deg,#ff9d55,#f0622a);border:0;font-size:22px;font-weight:700;min-height:60px;box-shadow:0 6px 24px rgba(255,98,42,.4)}
 .badge{position:absolute;top:-8px;right:-8px;background:var(--hot);color:#140a02;border-radius:12px;font-size:13px;font-weight:700;padding:1px 8px}
-.top{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:420px;gap:10px}
+.top{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:420px;gap:10px}.top>*{white-space:nowrap;flex:none}.top h2{flex:1;text-align:center;font-size:clamp(20px,6.5cqw,28px)}.top button{padding:6px 10px;font-size:14px}.top>span{font-size:15px}#wrap{container-type:size}
 .gold{color:var(--gold);font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:420px}
 .card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px}
@@ -60,7 +60,7 @@ button:disabled{opacity:.45;cursor:default}
 .st i{display:block;height:5px;border-radius:3px;background:#1b2550;overflow:hidden}.st i b{display:block;height:100%;background:var(--hot)}
 #talent{padding-inline:8px}#tbox{position:relative;width:100%;max-width:440px;flex:none}.zb{display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px}.zb button{width:40px;height:40px;min-height:0;padding:0;font-size:20px;border-radius:0;border:3px solid #05070f;background:rgba(18,24,51,.92)}
 #tmap{cursor:grab;width:100%;max-height:62dvh;overflow:auto;flex:none;touch-action:pan-x pan-y;border:3px solid #2a3566;background:rgba(6,10,28,.55)}
-#tsvg{width:865px;max-width:none;display:block;image-rendering:pixelated}
+#tsvg{width:1080px;max-width:none;display:block;image-rendering:pixelated}
 #tsvg g[data-t]{cursor:pointer}#tsvg g[data-t]:focus{outline:none}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;font-size:13px;max-width:440px}
 .legend span{display:flex;align-items:center;gap:4px}
@@ -117,9 +117,9 @@ button:disabled{opacity:.45;cursor:default}
   </section>
 
   <section class="screen" id="talent">
-    <div class="top"><button id="t-back">← 返回</button><h2>天賦樹</h2><span>點數 <b id="t-pts" style="color:var(--hot)">0</b></span></div>
+    <div class="top"><button id="t-back">← 返回</button><h2>天賦樹</h2><span>點數 <b id="t-pts" style="color:var(--hot)">0</b></span></div><p class="sub" id="t-hint" hidden>天賦樹全滿，多出來的點數可以到機庫換超頻</p>
     <p class="sub">從中間的核心往外點亮。地圖可拖曳（滑鼠按住拖），雙指、Ctrl＋滾輪或右上按鈕縮放，點格子看說明再按升級。</p>
-    <div id="tbox"><div class="zb"><button id="z-out" aria-label="縮小">－</button><button id="z-in" aria-label="放大">＋</button></div><div id="tmap"><svg id="tsvg" viewBox="0 0 680 1000" shape-rendering="crispEdges" role="group" aria-label="天賦地圖"></svg></div></div>
+    <div id="tbox"><div class="zb"><button id="z-out" aria-label="縮小">－</button><button id="z-in" aria-label="放大">＋</button></div><div id="tmap"><svg id="tsvg" viewBox="0 0 849 849" shape-rendering="crispEdges" role="group" aria-label="天賦地圖"></svg></div></div>
     <div class="legend" id="tleg"></div>
     <div id="tdet"></div>
     <button id="t-reset">重置天賦（點數全退、免費）</button>
@@ -740,7 +740,7 @@ bomb:['........kkk.','.......kwk.k','......kk..kw','....kkkk.k..','..kkwwcckk..'
 drone:['.....kk.....','....kwck....','....kwck....','...kwccdk...','k..kwccdk..k','kk.kwccdk.kk','kwkkwccdkkdk','kwwwccccdddk','kkkkwccdkkkk','...kwccdk...','..kkkddkkk..','..kk.kk.kk..'],
 core:['.....kk.....','....kwck....','....kwck....','...kwccck...','.kkkwccckkk.','kwwwcccccddk','.kkkccccckk.','....kccck...','...kkcckk...','..kwck.kcdk.','..kkk...kkk.','............']};
 const BI=['sword','bolt','shield','wing','eye','bag','crosshair','drone'];
-const POS={core:[8,10],dmg:[6,8],crit:[5,5],spread:[3,2],pierce:[2,0],execute:[0,4],rate:[10,8],twin:[11,5],frenzy:[14,4],overdrive:[16,2],quad:[13,0],hp:[10,10],shield:[13,8],ifr:[14,10],bomb:[14,12],regen:[16,12],move:[10,12],magnet:[13,13],dodge:[13,16],drain:[16,16],slow:[16,20],radar:[6,12],rear:[5,14],rearDmg:[4,16],mine:[3,18],rearHome:[2,20],greed:[6,10],scholar:[3,8],luck:[2,12],interest:[0,13],reviveDisc:[0,16],ricochet:[8,8],laser:[8,5],chain:[8,2],missile:[10,0],nova:[11,2],wing:[8,12],wingDmg:[8,14],wingHome:[8,16],wingGuard:[8,18],wing34:[8,20],slayer:[0,0],grow:[14,0],overkill:[0,2],echo:[16,0],lastStand:[16,15],phase:[14,18],rearBlast:[0,24],jackpot:[0,15],split:[10,2],wingFlank:[8,24],fort:[16,13],tiny:[14,20],rearPow:[1,22],hazard:[0,18],rail:[11,0],ace:[8,22],b1:[6,2],b2:[14,7],b3:[14,15],b4:[10,18],b5:[2,16],b6:[2,5],b7:[13,20],b8:[16,5]};
+const POS={dmg:[8.409,8.409],crit:[7.982,6.835],spread:[6.56,6.168],rate:[11.803,8.409],twin:[13.377,7.982],frenzy:[14.045,6.56],hp:[12.506,10.106],shield:[13.921,10.917],ifr:[15.399,10.384],move:[11.803,11.803],magnet:[12.23,13.377],dodge:[13.653,14.045],radar:[8.409,11.803],rear:[6.835,12.23],rearDmg:[6.168,13.653],greed:[7.706,10.106],scholar:[6.292,9.295],luck:[4.814,9.829],ricochet:[10.106,7.706],laser:[10.917,6.292],chain:[10.384,4.814],bomb:[16.318,12.616],pierce:[7.488,3.939],execute:[5.814,3.237],overdrive:[16.274,7.488],quad:[16.975,5.814],regen:[17.999,11.928],drain:[12.724,16.274],slow:[14.399,16.975],mine:[3.939,12.724],rearHome:[3.237,14.399],interest:[3.894,7.596],reviveDisc:[2.214,8.284],missile:[12.616,3.894],nova:[11.928,2.214],wing:[10.106,12.506],wingDmg:[9.295,13.921],wingHome:[9.829,15.399],wingGuard:[7.596,16.318],wing34:[8.284,17.999],slayer:[7.969,0.85],grow:[19.363,7.969],fort:[18.163,15.141],tiny:[12.243,19.363],rearPow:[0.85,12.243],hazard:[2.05,5.072],rail:[15.141,2.05],ace:[5.072,18.163],overkill:[6.023,0],echo:[20.213,6.023],lastStand:[20.14,14.365],phase:[14.19,20.213],rearBlast:[0,14.19],jackpot:[0.073,5.847],split:[14.365,0.073],wingFlank:[5.847,20.14],b1:[9.111,5.615],b8:[14.19,3.697],b2:[14.597,9.111],b3:[13.986,12.578],b4:[11.102,14.597],b7:[7.635,13.986],b5:[5.615,11.102],b6:[6.227,7.635],core:[10.106,10.106]};
 const tcol=t=>isX(t)?XC:BR[t.b][1],tic=t=>isX(t)?'book':BI[t.b];
 const shade=(h,f)=>{const n=parseInt(h.slice(1),16);return'rgb('+[n>>16,n>>8&255,n&255].map(v=>Math.round(f<1?v*f:v+(255-v)*(f-1)))+')'};
 const sym=(id,nm,col)=>`<symbol id="ic-${id}" viewBox="0 0 12 12">`+ICON[nm].map((row,j)=>[...row].map((ch,i)=>ch==='.'?'':`<rect x="${i}" y="${j}" width="1" height="1" fill="${ch==='k'?'#0a0d1c':ch==='w'?shade(col,1.55):ch==='d'?shade(col,.6):col}"/>`).join('')).join('')+'</symbol>';
@@ -751,7 +751,7 @@ const lockWhy=t=>isX(t)?`需要「${xr(t)[0].n}」與「${xr(t)[1].n}」都至�
 const CL=40,cc=id=>POS[id].map(v=>v*CL+CL/2);
 function dots(a,b,on,col){const[x1,y1]=cc(a),[x2,y2]=cc(b),f=on?col:'#2a3566';let o='';
   const seg=(xa,ya,xb,yb)=>{const n=Math.round(Math.max(Math.abs(xb-xa),Math.abs(yb-ya))/8);for(let i=0;i<=n;i++){const x=Math.round(xa+(xb-xa)*i/(n||1)),y=Math.round(ya+(yb-ya)*i/(n||1));o+=`<rect x="${x-2}" y="${y-2}" width="4" height="4" fill="${f}"/>`}};
-  seg(x1,y1,x2,y1);seg(x2,y1,x2,y2);return o}
+  seg(x1,y1,x2,y2);return o}
 function tile(id,col,ic,r,m,ok,sel,req,label){const[x,y]=POS[id].map(v=>v*CL+2),s=36,lit=r>0||id==='core',mx=m&&r>=m;
   let o=`<g data-t="${id}" tabindex="0" role="button" aria-label="${label}"><rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${lit?shade(col,.42):'#121833'}"/>`+
     `<rect x="${x}" y="${y}" width="${s}" height="3" fill="${lit?shade(col,1.25):'#2a3566'}"/><rect x="${x}" y="${y}" width="3" height="${s}" fill="${lit?shade(col,1.25):'#2a3566'}"/>`+
@@ -761,7 +761,7 @@ function tile(id,col,ic,r,m,ok,sel,req,label){const[x,y]=POS[id].map(v=>v*CL+2),
   const fr=sel?'#fff':req?'#ff8a3d':mx?'#ffd166':ok&&!lit?col:null;
   if(fr)o+=`<rect x="${x-2}" y="${y-2}" width="${s+4}" height="${s+4}" fill="none" stroke="${fr}" stroke-width="2"${req&&!sel?' stroke-dasharray="4 4"':''}/>`;
   return o+'</g>'}
-function talent(){show('talent');$('#t-pts').textContent=S.tp+(S.tp>=2+Math.floor(Math.min(ocL('a'),ocL('r'))/10)&&TAL.every(t=>R(t.id)>=t.m)?'（全滿，可到機庫換超頻）':'');
+function talent(){show('talent');$('#t-pts').textContent=S.tp;$('#t-hint').hidden=!(S.tp>=2+Math.floor(Math.min(ocL('a'),ocL('r'))/10)&&TAL.every(t=>R(t.id)>=t.m));
   const st=TAL.find(x=>x.id===tsel),rq=new Set(treq(st));let ln='',nd='';
   for(const t of TAL){const pa=tparent(t);if(pa)ln+=dots(pa,t.id,R(t.id)>0,tcol(t))}
   for(const t of TAL){const r=R(t.id);nd+=tile(t.id,tcol(t),t.ic||(isX(t)?'x':t.b),r,t.m,unlocked(t),tsel===t.id,rq.has(t.id),`${t.n} ${r}/${t.m}`)}
@@ -777,8 +777,9 @@ $('#tdet').addEventListener('click',e=>{if(!e.target.closest('#t-up'))return;con
   if(!unlocked(t)||R(t.id)>=t.m||S.tp<c)return;S.tal[t.id]=R(t.id)+1;S.tp-=c;save();talent()});
 $('#t-reset').addEventListener('click',()=>{const n=spent()-(S.ocp||0);S.tal={};S.tp=S.lvl-1-(S.ocp||0);save();talent();toast(`退回 ${n} 點`)});
 $('#b-go').onclick=start;$('#b-hangar').onclick=hangar;let tz=1;
-function tzoom(nz,ax,ay){const m=$('#tmap'),sv=$('#tsvg'),o=tz;tz=Math.max(.4,Math.min(1.8,nz));if(tz===o)return;
-  if(ax===undefined){ax=m.clientWidth/2;ay=m.clientHeight/2}const px=(m.scrollLeft+ax)/o,py=(m.scrollTop+ay)/o;sv.style.width=865*tz+'px';m.scrollLeft=px*tz-ax;m.scrollTop=py*tz-ay}
+const tzMin=()=>{const m=$('#tmap'),vb=$('#tsvg').viewBox.baseVal;return Math.min((m.getBoundingClientRect().width-6)/1080,(innerHeight*.62-6)/(1080*vb.height/vb.width))*.995};
+function tzoom(nz,ax,ay){const m=$('#tmap'),sv=$('#tsvg'),o=tz;tz=Math.max(tzMin(),Math.min(1.8,nz));if(tz===o)return;
+  if(ax===undefined){ax=m.clientWidth/2;ay=m.clientHeight/2}const px=(m.scrollLeft+ax)/o,py=(m.scrollTop+ay)/o;sv.style.width=1080*tz+'px';m.scrollLeft=px*tz-ax;m.scrollTop=py*tz-ay}
 $('#z-in').onclick=()=>tzoom(tz*1.25);$('#z-out').onclick=()=>tzoom(tz/1.25);
 {const m=$('#tmap');let d0=0,z0=1;const dd=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
   m.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dd(e.touches);z0=tz}},{passive:true});
@@ -793,7 +794,7 @@ $('#z-in').onclick=()=>tzoom(tz*1.25);$('#z-out').onclick=()=>tzoom(tz/1.25);
   m.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const r=m.getBoundingClientRect();tzoom(tz*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top)},{passive:false})}
 function sndUI(){for(const d of document.querySelectorAll('.vol'))d.innerHTML='<span>音效</span>'+[1,2,3,4].map(i=>`<button data-l="${i}" aria-label="音量 ${i} 格" class="${i<=S.vol?'on':''}" style="height:${14+i*8}px"></button>`).join('')+`<small>${S.vol?S.vol+'/4':'靜音'}</small>`}
 wrap.addEventListener('click',e=>{const b=e.target.closest('.vol button');if(!b)return;const l=+b.dataset.l;S.vol=S.vol===l?l-1:l;save();sndUI();sfx('coin')});sndUI();
-$('#b-talent').onclick=()=>{talent();const m=$('#tmap'),sv=$('#tsvg'),k=sv.clientWidth/680;m.scrollLeft=(cc('core')[0]*k)-m.clientWidth/2;m.scrollTop=(cc('core')[1]*k)-m.clientHeight/2};
+$('#b-talent').onclick=()=>{talent();const m=$('#tmap'),sv=$('#tsvg'),k=sv.clientWidth/849;m.scrollLeft=(cc('core')[0]*k)-m.clientWidth/2;m.scrollTop=(cc('core')[1]*k)-m.clientHeight/2};
 $('#h-back').onclick=home;$('#t-back').onclick=home;$('#r-back').onclick=home;$('#b-rank').onclick=rank;$('#b-rank').hidden=!LBON;
 $('#o-lbs').onclick=lbSend;$('#lbname').onkeydown=e=>{if(e.key==='Enter')lbSend()};
 $('#pause-btn').onclick=pause;$('#bomb').onclick=e=>{useBomb();e.currentTarget.blur()};$('#p-resume').onclick=()=>{mode='play';show(null)};$('#p-home').onclick=()=>{settle();home()};
