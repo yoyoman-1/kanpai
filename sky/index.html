@@ -60,7 +60,7 @@ button:disabled{opacity:.45;cursor:default}
 .st i{display:block;height:5px;border-radius:3px;background:#1b2550;overflow:hidden}.st i b{display:block;height:100%;background:var(--hot)}
 #talent{padding-inline:8px}#tbox{position:relative;width:100%;max-width:440px;flex:none}.zb{position:absolute;right:8px;top:8px;display:flex;gap:6px;z-index:1}.zb button{width:40px;height:40px;min-height:0;padding:0;font-size:20px;border-radius:0;border:3px solid #05070f;background:rgba(18,24,51,.92)}
 #tmap{cursor:grab;width:100%;max-height:62dvh;overflow:auto;flex:none;touch-action:pan-x pan-y;border:3px solid #2a3566;background:rgba(6,10,28,.55)}
-#tsvg{width:560px;max-width:none;display:block;image-rendering:pixelated}
+#tsvg{width:865px;max-width:none;display:block;image-rendering:pixelated}
 #tsvg g[data-t]{cursor:pointer}#tsvg g[data-t]:focus{outline:none}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;font-size:13px;max-width:440px}
 .legend span{display:flex;align-items:center;gap:4px}
@@ -119,7 +119,7 @@ button:disabled{opacity:.45;cursor:default}
   <section class="screen" id="talent">
     <div class="top"><button id="t-back">← 返回</button><h2>天賦樹</h2><span>點數 <b id="t-pts" style="color:var(--hot)">0</b></span></div>
     <p class="sub">從中間的核心往外點亮。地圖可拖曳（滑鼠按住拖），雙指、Ctrl＋滾輪或右上按鈕縮放，點格子看說明再按升級。</p>
-    <div id="tbox"><div class="zb"><button id="z-out" aria-label="縮小">－</button><button id="z-in" aria-label="放大">＋</button></div><div id="tmap"><svg id="tsvg" viewBox="0 0 440 520" shape-rendering="crispEdges" role="group" aria-label="天賦地圖"></svg></div></div>
+    <div id="tbox"><div class="zb"><button id="z-out" aria-label="縮小">－</button><button id="z-in" aria-label="放大">＋</button></div><div id="tmap"><svg id="tsvg" viewBox="0 0 680 840" shape-rendering="crispEdges" role="group" aria-label="天賦地圖"></svg></div></div>
     <div class="legend" id="tleg"></div>
     <div id="tdet"></div>
     <button id="t-reset">重置天賦（點數全退、免費）</button>
@@ -740,12 +740,7 @@ bomb:['........kkk.','.......kwk.k','......kk..kw','....kkkk.k..','..kkwwcckk..'
 drone:['.....kk.....','....kwck....','....kwck....','...kwccdk...','k..kwccdk..k','kk.kwccdk.kk','kwkkwccdkkdk','kwwwccccdddk','kkkkwccdkkkk','...kwccdk...','..kkkddkkk..','..kk.kk.kk..'],
 core:['.....kk.....','....kwck....','....kwck....','...kwccck...','.kkkwccckkk.','kwwwcccccddk','.kkkccccckk.','....kccck...','...kkcckk...','..kwck.kcdk.','..kkk...kkk.','............']};
 const BI=['sword','bolt','shield','wing','eye','bag','crosshair','drone'];
-const POS={core:[5,6],dmg:[4,5],crit:[3,3],spread:[2,1],pierce:[1,0],execute:[0,2],rate:[6,5],twin:[7,3],frenzy:[9,2],overdrive:[10,1],quad:[8,0],
-  hp:[6,6],shield:[8,5],ifr:[9,6],bomb:[9,7],regen:[10,7],move:[6,7],magnet:[8,8],dodge:[8,10],drain:[10,10],slow:[10,12],
-  radar:[4,7],rear:[5,9],rearDmg:[3,11],mine:[3,12],rearHome:[1,12],greed:[4,6],scholar:[2,5],luck:[1,7],interest:[0,8],reviveDisc:[0,10],
-  ricochet:[5,5],laser:[5,3],chain:[5,1],missile:[6,0],nova:[7,1],wing:[5,7],wingDmg:[5,8],wingHome:[3,8],wingGuard:[2,9],wing34:[2,11],
-  slayer:[0,0],grow:[9,0],overkill:[0,1],echo:[10,0],lastStand:[10,9],phase:[9,11],rearBlast:[1,11],jackpot:[0,9],split:[6,1],wingFlank:[2,10],fort:[10,8],tiny:[9,12],rearPow:[0,12],hazard:[0,11],rail:[7,0],ace:[2,12],
-  b1:[4,1],b2:[9,4],b3:[9,9],b4:[6,11],b5:[1,10],b6:[1,3],b7:[8,12],b8:[10,3]};
+const POS={core:[8,10],dmg:[6,8],crit:[5,5],spread:[3,2],pierce:[2,0],execute:[0,4],rate:[10,8],twin:[11,5],frenzy:[14,4],overdrive:[16,2],quad:[13,0],hp:[10,10],shield:[13,8],ifr:[14,10],bomb:[14,12],regen:[16,12],move:[10,12],magnet:[13,13],dodge:[13,16],drain:[16,16],slow:[16,20],radar:[6,12],rear:[8,15],rearDmg:[5,18],mine:[5,20],rearHome:[2,20],greed:[6,10],scholar:[3,8],luck:[2,12],interest:[0,13],reviveDisc:[0,16],ricochet:[8,8],laser:[8,5],chain:[8,2],missile:[10,0],nova:[11,2],wing:[8,12],wingDmg:[8,13],wingHome:[5,13],wingGuard:[3,15],wing34:[3,18],slayer:[0,0],grow:[14,0],overkill:[0,2],echo:[16,0],lastStand:[16,15],phase:[14,18],rearBlast:[2,18],jackpot:[0,15],split:[10,2],wingFlank:[3,16],fort:[16,13],tiny:[14,20],rearPow:[0,20],hazard:[0,18],rail:[11,0],ace:[3,20],b1:[6,2],b2:[14,7],b3:[14,15],b4:[10,18],b5:[2,16],b6:[2,5],b7:[13,20],b8:[16,5]};
 const tcol=t=>isX(t)?XC:BR[t.b][1],tic=t=>isX(t)?'book':BI[t.b];
 const shade=(h,f)=>{const n=parseInt(h.slice(1),16);return'rgb('+[n>>16,n>>8&255,n&255].map(v=>Math.round(f<1?v*f:v+(255-v)*(f-1)))+')'};
 const sym=(id,nm,col)=>`<symbol id="ic-${id}" viewBox="0 0 12 12">`+ICON[nm].map((row,j)=>[...row].map((ch,i)=>ch==='.'?'':`<rect x="${i}" y="${j}" width="1" height="1" fill="${ch==='k'?'#0a0d1c':ch==='w'?shade(col,1.55):ch==='d'?shade(col,.6):col}"/>`).join('')).join('')+'</symbol>';
@@ -782,8 +777,8 @@ $('#tdet').addEventListener('click',e=>{if(!e.target.closest('#t-up'))return;con
   if(!unlocked(t)||R(t.id)>=t.m||S.tp<c)return;S.tal[t.id]=R(t.id)+1;S.tp-=c;save();talent()});
 $('#t-reset').addEventListener('click',()=>{const n=spent()-(S.ocp||0);S.tal={};S.tp=S.lvl-1-(S.ocp||0);save();talent();toast(`退回 ${n} 點`)});
 $('#b-go').onclick=start;$('#b-hangar').onclick=hangar;let tz=1;
-function tzoom(nz,ax,ay){const m=$('#tmap'),sv=$('#tsvg'),o=tz;tz=Math.max(.6,Math.min(1.8,nz));if(tz===o)return;
-  if(ax===undefined){ax=m.clientWidth/2;ay=m.clientHeight/2}const px=(m.scrollLeft+ax)/o,py=(m.scrollTop+ay)/o;sv.style.width=560*tz+'px';m.scrollLeft=px*tz-ax;m.scrollTop=py*tz-ay}
+function tzoom(nz,ax,ay){const m=$('#tmap'),sv=$('#tsvg'),o=tz;tz=Math.max(.4,Math.min(1.8,nz));if(tz===o)return;
+  if(ax===undefined){ax=m.clientWidth/2;ay=m.clientHeight/2}const px=(m.scrollLeft+ax)/o,py=(m.scrollTop+ay)/o;sv.style.width=865*tz+'px';m.scrollLeft=px*tz-ax;m.scrollTop=py*tz-ay}
 $('#z-in').onclick=()=>tzoom(tz*1.25);$('#z-out').onclick=()=>tzoom(tz/1.25);
 {const m=$('#tmap');let d0=0,z0=1;const dd=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
   m.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dd(e.touches);z0=tz}},{passive:true});
@@ -798,7 +793,7 @@ $('#z-in').onclick=()=>tzoom(tz*1.25);$('#z-out').onclick=()=>tzoom(tz/1.25);
   m.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const r=m.getBoundingClientRect();tzoom(tz*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top)},{passive:false})}
 function sndUI(){for(const d of document.querySelectorAll('.vol'))d.innerHTML='<span>音效</span>'+[1,2,3,4].map(i=>`<button data-l="${i}" aria-label="音量 ${i} 格" class="${i<=S.vol?'on':''}" style="height:${14+i*8}px"></button>`).join('')+`<small>${S.vol?S.vol+'/4':'靜音'}</small>`}
 wrap.addEventListener('click',e=>{const b=e.target.closest('.vol button');if(!b)return;const l=+b.dataset.l;S.vol=S.vol===l?l-1:l;save();sndUI();sfx('coin')});sndUI();
-$('#b-talent').onclick=()=>{talent();const m=$('#tmap'),sv=$('#tsvg'),k=sv.clientWidth/440;m.scrollLeft=(cc('core')[0]*k)-m.clientWidth/2;m.scrollTop=(cc('core')[1]*k)-m.clientHeight/2};
+$('#b-talent').onclick=()=>{talent();const m=$('#tmap'),sv=$('#tsvg'),k=sv.clientWidth/680;m.scrollLeft=(cc('core')[0]*k)-m.clientWidth/2;m.scrollTop=(cc('core')[1]*k)-m.clientHeight/2};
 $('#h-back').onclick=home;$('#t-back').onclick=home;$('#r-back').onclick=home;$('#b-rank').onclick=rank;$('#b-rank').hidden=!LBON;
 $('#o-lbs').onclick=lbSend;$('#lbname').onkeydown=e=>{if(e.key==='Enter')lbSend()};
 $('#pause-btn').onclick=pause;$('#bomb').onclick=e=>{useBomb();e.currentTarget.blur()};$('#p-resume').onclick=()=>{mode='play';show(null)};$('#p-home').onclick=()=>{settle();home()};
