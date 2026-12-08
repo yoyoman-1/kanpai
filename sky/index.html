@@ -30,6 +30,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .screen.on{display:flex}
 h1{font-size:clamp(36px,9vw,52px);line-height:1.05;margin:8px 0 0;letter-spacing:.04em;text-shadow:0 0 24px rgba(255,138,61,.55)}
 h2{font-size:28px;line-height:1.1;margin:0}
+#mod h3{font-size:18px;margin:12px 0 0}
 .sub{color:var(--dim);margin:0;font-size:14px;text-align:center}
 #pv{width:200px;height:200px;flex:none}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:360px}
@@ -106,6 +107,7 @@ button:disabled{opacity:.45;cursor:default}
   <section class="screen" id="hangar">
     <div class="top"><button id="h-back">← 返回</button><h2>機庫</h2><span class="gold" id="h-gold">0</span></div>
     <p class="sub">點已擁有的機體即可換裝；金幣夠就能直接購買。每架戰機有專屬能力。</p>
+    <div class="col" id="mod" style="max-width:520px"></div>
     <div class="grid" id="skins"></div>
   </section>
 
@@ -247,8 +249,9 @@ function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){
   if(bad){migMsg=Object.keys(S.tal).length>0;S.tal={};S.tp=S.lvl-1}}
 let migMsg=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const SC=[1000,2500,5000,10000,20000],st=()=>(S.star||{})[S.skin]||0,ocL=k=>(S.oc||{})[k]||0,ocC=n=>Math.round(2000*Math.pow(1.15,n));
 const need=l=>20+l*6,R=id=>S.tal[id]||0,ship=()=>SHIPS.find(k=>k.id===S.skin)||SHIPS[0],has=id=>S.skin===id||S.skin==='apex';
-const AM=()=>ship().atk*(1+.2*R('dmg')+(R('b1')?.1:0))*(1+.04*R('grow')*(G&&mode==='play'?G.t/60:0));
+const AM=()=>ship().atk*(1+.06*st()+.02*ocL('a'))*(1+.2*R('dmg')+(R('b1')?.1:0))*(1+.04*R('grow')*(G&&mode==='play'?G.t/60:0));
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 load();
 
@@ -316,11 +319,11 @@ function drawSky(dt){
 /* ---------- game state ---------- */
 let mode='home',G=null,clock=0;
 function newGame(){
-  const hp=4+R('hp')+ship().hp+(R('fort')?1:0);
+  const hp=4+R('hp')+ship().hp+(R('fort')?1:0)+(st()>=3)+(st()>=5);
   G={t:0,kills:0,gold:0,xp:0,lv0:S.lvl,spawn:1,nextBoss:75,bn:0,shake:0,fz:0,
     p:{x:W/2,y:H-130,hp,max:hp,inv:1.5,ev:0,fire:0,rfire:0,gf:0,mf:.6,reg:0,rg:0,sh:R('shield')>0,scd:0},
     ph:1,flk:9,flash:0,bombs:(R('bomb')?R('bomb')+1:0)+R('b8'),lz:{s:0,t:[0,8,6,4.5][R('laser')],k:0},
-    od:{t:20,a:0},dk:0,ms:1,mt:1,nv:[0,12,9][R('nova')],nr:0,rv:0,rs:0,mn:[],rt:[0,10,7][R('rail')],rl:[],
+    od:{t:20,a:0},dk:0,ms:1,mt:1,nv:[0,12,9][R('nova')],nr:0,rv:0,rs:0,mn:[],rt:[0,10,7][R('rail')],rl:[],idle:0,ax:W/2,ay:H-130,lk:null,lkw:0,
     wm:Array.from({length:Math.min(4,R('wing')+2*R('wing34'))},()=>({x:W/2,y:H-110,f:Math.random()*.3})),
     pb:[],eb:[],en:[],dr:[],fx:[],warn:[]};
 }
@@ -406,7 +409,7 @@ function update(dt){
   if(has('silver')){if(p.hp<p.max){p.reg+=dt;if(p.reg>=45){p.reg=0;heal('緊急修復 +1 血')}}else p.reg=0}
   if(R('regen')){p.rg+=dt;if(p.rg>=[0,60,40][R('regen')]){p.rg=0;heal('自我修復 +1 血')}}
   if(R('overdrive')){const o=G.od;o.t-=dt;o.a-=dt;if(o.t<=0){o.t=20;o.a=[0,4,6][R('overdrive')];toast('超載！射速 ×2')}}
-  const am=AM(),rt=sh.rate*(1+.15*R('rate')+(R('b1')?.1:0)+(G.fz>0?.15*R('frenzy'):0))*(G.od.a>0?2:1),col=sh.a;
+  const am=AM(),rt=sh.rate*(1+.04*st()+.015*ocL('r'))*(1+.15*R('rate')+(R('b1')?.1:0)+(G.fz>0?.15*R('frenzy'):0))*(G.od.a>0?2:1),col=sh.a;
   p.fire-=dt;if(p.fire<=0){p.fire=.22/rt;sfx('shoot');
     const mk=(x,y,vx,vy,d)=>G.pb.push({x,y,vx:vx||(R('ricochet')?(Math.random()-.5)*260:0),vy,d,c:col,pl:(has('void')?3:1)+R('pierce'),bn:has('ember')?.6*am:0,rc:R('ricochet'),ch:R('chain')});
     if(R('twin')){mk(p.x-9,p.y-24,0,-720,am);mk(p.x+9,p.y-24,0,-720,am)}else mk(p.x,p.y-24,0,-720,am);
@@ -420,6 +423,9 @@ function update(dt){
     if(G.en.some(e=>e.hp>0&&Math.hypot(e.x-m.x,e.y-m.y)<e.r+14)){m.t=0;boom(m.x,m.y,'#3fd8e0',18);
       for(const e of G.en)if(e.hp>0&&Math.hypot(e.x-m.x,e.y-m.y)<80+e.r)hitE(e,{d:6*am*(1+.5*R('rearPow'))})}}
   G.mn=G.mn.filter(m=>m.t>0&&m.y<H+20);
+  if(G.t>60){const dx=p.x-G.ax,dy=p.y-G.ay;if(dx*dx+dy*dy>1600){G.ax=p.x;G.ay=p.y;G.idle=0}else G.idle+=dt;
+    if(G.idle>4&&!G.lk){G.lk={x:p.x,y:p.y,t:1};G.idle=2.5;sfx('warn');if(!G.lkw){G.lkw=1;toast('停太久了：狙擊鎖定！快移動')}}}
+  if(G.lk){G.lk.t-=dt;if(G.lk.t<=0){const l=G.lk;G.lk=null;boom(l.x,l.y,'#ff4d6d',24);G.shake=.3;if(Math.hypot(p.x-l.x,p.y-l.y)<46)hurt()}}
   if(R('rail')){G.rt-=dt;if(G.rt<=0){let t=null;for(const e of G.en)if(e.hp>0&&e.y>0&&e.y<H&&(!t||e.hp>t.hp))t=e;
     if(t){G.rt=[0,10,7][R('rail')];G.rl.push({x:t.x,y:t.y,t:.35});sfx('laser');boom(t.x,t.y,'#ff6fae',16);t.sh=0;hitE(t,{d:40*am})}else G.rt=.5}}
   for(const l of G.rl)l.t-=dt;G.rl=G.rl.filter(l=>l.t>0);
@@ -518,6 +524,8 @@ function render(dt){
   cx.lineWidth=4;cx.lineCap='round';
   for(const b of G.pb){cx.strokeStyle=b.c;cx.beginPath();cx.moveTo(b.x,b.y);cx.lineTo(b.x-b.vx*.022,b.y-b.vy*.022);cx.stroke()}
   for(const b of G.eb){cx.fillStyle='#ff3d6e';cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(b.x,b.y,b.r*.4,0,7);cx.fill()}
+  if(G.lk){const l=G.lk,r=46+l.t*40;cx.strokeStyle='#ff4d6d';cx.lineWidth=3;cx.beginPath();cx.arc(l.x,l.y,r,0,7);cx.stroke();cx.beginPath();cx.moveTo(l.x-r-10,l.y);cx.lineTo(l.x+r+10,l.y);cx.moveTo(l.x,l.y-r-10);cx.lineTo(l.x,l.y+r+10);cx.stroke();
+    cx.globalAlpha=.18;cx.fillStyle='#ff4d6d';cx.beginPath();cx.arc(l.x,l.y,46,0,7);cx.fill();cx.globalAlpha=1}
   for(const l of G.rl){cx.globalAlpha=l.t/.35;cx.fillStyle='#ff6fae';cx.fillRect(l.x-9,0,18,l.y);cx.fillStyle='#fff';cx.fillRect(l.x-3,0,6,l.y)}cx.globalAlpha=1;
   for(const f of G.fx){cx.globalAlpha=Math.min(1,f.t*2);cx.fillStyle=f.col;cx.fillRect(f.x-2,f.y-2,4,4)}cx.globalAlpha=1;
   for(const w of G.warn){const a=.5+.5*Math.sin(clock*20);cx.fillStyle=`rgba(255,77,109,${a})`;cx.beginPath();cx.moveTo(w.x,H-34);cx.lineTo(w.x-14,H-10);cx.lineTo(w.x+14,H-10);cx.fill();
@@ -565,8 +573,8 @@ function settle(){if(G.done)return;G.done=1;G.bx=Math.floor(G.t*2);G.bg=Math.flo
 const rcost=()=>Math.round((40+G.t*.8)*Math.pow(1.5,G.rv)*(1-.2*R('reviveDisc')));
 function die(){mode='dead';const c=rcost();save();show('dead');
   $('#d-info').textContent=`撐了 ${fmt(G.t)}・持有金幣 ● ${S.gold}`+(G.rv?`・已復活 ${G.rv} 次（每次漲價）`:'');
-  const b=$('#d-rev');b.textContent=`原地復活（● ${c}）`;b.disabled=S.gold<c}
-function revive(){const c=rcost();if(mode!=='dead'||S.gold<c)return;S.gold-=c;G.rs+=c;G.rv++;const p=G.p;p.hp=p.max;p.inv=2.5;
+  const b=$('#d-rev');b.textContent=G.rv>=3?'本局復活次數已用完（最多 3 次）':`原地復活（● ${c}）・剩 ${3-G.rv} 次`;b.disabled=S.gold<c||G.rv>=3}
+function revive(){const c=rcost();if(mode!=='dead'||S.gold<c||G.rv>=3)return;S.gold-=c;G.rs+=c;G.rv++;const p=G.p;p.hp=p.max;p.inv=2.5;
   for(const b of G.eb)boom(b.x,b.y,'#fff',2);G.eb=[];G.flash=.4;mode='play';show(null);save();sfx('revive');toast('復活！滿血再戰')}
 function end(){settle();mode='over';const nb=G.t>S.best;if(nb)S.best=G.t;save();show('over');
   $('#o-time').textContent=fmt(G.t);$('#o-kills').textContent=G.kills;$('#o-gold').textContent=G.gold;$('#o-xp').textContent=Math.round(G.xp);
@@ -592,10 +600,19 @@ function lbSend(){const n=$('#lbname').value.replace(/[<>]/g,'').trim().slice(0,
 function hangar(){show('hangar');$('#h-gold').textContent='● '+S.gold;
   const bar=(n,v)=>`<span>${n}</span><i><b style="width:${Math.min(100,v*100)}%"></b></i>`;
   $('#skins').innerHTML=SHIPS.map(k=>{const own=S.own.includes(k.id),use=S.skin===k.id;
-    return `<button class="card${use?' sel':''}" data-k="${k.id}" ${!own&&S.gold<k.p?'disabled':''}><canvas width="192" height="192"></canvas><b>${k.n}</b>
+    return `<button class="card${use?' sel':''}" data-k="${k.id}" ${!own&&S.gold<k.p?'disabled':''}><canvas width="192" height="192"></canvas><b>${k.n}${(S.star||{})[k.id]?' <span class="gold">'+'★'.repeat(S.star[k.id])+'</span>':''}</b>
 <div class="st">${bar('攻擊',k.atk/1.4)}${bar('射速',k.rate/1.4)}${bar('血量',(4+k.hp)/6)}${bar('速度',k.spd/1.4)}</div>
 <small><em>${k.ab}</em>：${k.ad}</small><small>${use?'使用中':own?'已擁有・點擊換裝':'● '+k.p+' 購買'}</small></button>`}).join('');
+  const k=ship(),s=st(),full=TAL.every(t=>R(t.id)>=t.m),oa=ocL('a'),orr=ocL('r');
+  $('#mod').innerHTML=`<h3>${k.n} 升星 <span class="gold">${'★'.repeat(s)}${'☆'.repeat(5-s)}</span></h3><p class="sub">升的是目前使用中的戰機。每顆星：傷害 +6%、射速 +4%；3 星與 5 星各加 1 點生命。</p>`
+    +(s<5?`<button data-m="star" ${S.gold<SC[s]?'disabled':''}>升到 ${s+1} 星（● ${SC[s]}）</button>`:'<p class="sub">已滿星</p>')
+    +`<h3>超頻改裝</h3>`+(full?`<p class="sub">可無限升級，每級貴 15%。</p><button data-m="a" ${S.gold<ocC(oa)?'disabled':''}>火力超頻 Lv${oa}→${oa+1}：傷害 +2%（● ${ocC(oa)}）</button><button data-m="r" ${S.gold<ocC(orr)?'disabled':''}>射速超頻 Lv${orr}→${orr+1}：射速 +1.5%（● ${ocC(orr)}）</button>`
+    :'<p class="sub">天賦全部點滿後開放：火力、射速可無限升級。</p>');
   for(const b of document.querySelectorAll('#skins .card')){const c=b.querySelector('canvas').getContext('2d');drawShip(c,96,96,130,SHIPS.find(k=>k.id===b.dataset.k),0)}}
+$('#mod').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b||b.disabled)return;const m=b.dataset.m;
+  if(m==='star'){const s=st();if(s>=5||S.gold<SC[s])return;S.gold-=SC[s];S.star=S.star||{};S.star[S.skin]=s+1;toast(`${ship().n} 升到 ${s+1} 星`)}
+  else{const n=ocL(m);if(S.gold<ocC(n))return;S.gold-=ocC(n);S.oc=S.oc||{};S.oc[m]=n+1;toast((m==='a'?'火力':'射速')+'超頻 Lv'+(n+1))}
+  sfx('lvl');save();hangar()});
 $('#skins').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b||b.disabled)return;const k=SHIPS.find(s=>s.id===b.dataset.k);
   if(!S.own.includes(k.id)){if(S.gold<k.p)return;S.gold-=k.p;S.own.push(k.id);toast('購入 '+k.n)}S.skin=k.id;save();hangar()});
 
