@@ -69,6 +69,11 @@ button:disabled{opacity:.45;cursor:default}
 #toast{position:absolute;left:50%;top:22%;transform:translate(-50%,0);background:var(--panel);border:1px solid var(--hot);border-radius:12px;padding:8px 16px;font-weight:700;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,-8px)}
 .vol{display:flex;align-items:flex-end;justify-content:center;gap:6px;min-height:48px}.vol button{width:34px;min-height:0;padding:0;border-radius:0;border:3px solid #05070f;background:#1b2550}.vol button.on{background:var(--ice)}.vol span,.vol small{align-self:center;color:var(--dim);font-size:14px;min-width:3em;text-align:center}
+.lbl{width:100%;max-width:360px;list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.lbl li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:2px 10px;padding:8px 12px;background:#121833;border:3px solid #2a3566;box-shadow:3px 3px 0 #05070f;align-items:center}
+.lbl li b{font-size:18px;color:var(--hot);grid-row:span 2}.lbl li .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbl li .tm{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.lbl li small{grid-column:2/4;font-size:13px;opacity:.7}.lbl li.me{border-color:var(--hot)}
+#lbname{font:inherit;font-size:16px;padding:10px 12px;border:3px solid #2a3566;background:#121833;color:#fff;width:100%;border-radius:0}#lbname:focus{outline:3px solid var(--hot);outline-offset:1px}
 .big{font-size:44px;font-weight:700;line-height:1.05;color:var(--hot)}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style></head><body>
@@ -92,6 +97,7 @@ button:disabled{opacity:.45;cursor:default}
     <div class="col">
       <button class="go" id="b-go">出擊</button>
       <button id="b-hangar">機庫・戰機</button>
+      <button id="b-rank" hidden>排行榜</button>
       <button id="b-talent">天賦樹<span class="badge" id="tp-badge" hidden></span></button>
       <div class="vol"></div>
     </div>
@@ -110,6 +116,12 @@ button:disabled{opacity:.45;cursor:default}
     <div class="legend" id="tleg"></div>
     <div id="tdet"></div>
     <button id="t-reset">重置天賦（點數全退、免費）</button>
+  </section>
+
+  <section class="screen" id="rank">
+    <div class="top"><button id="r-back">← 返回</button><h2>排行榜</h2><span></span></div>
+    <p class="sub" id="lbmsg"></p>
+    <ol class="lbl" id="lbl"></ol>
   </section>
 
   <section class="screen" id="pause" style="justify-content:center">
@@ -132,6 +144,7 @@ button:disabled{opacity:.45;cursor:default}
       <div class="stat"><b id="o-gold" class="gold">0</b><span>金幣</span></div>
       <div class="stat"><b id="o-xp">0</b><span>經驗</span></div>
     </div>
+    <div class="col" id="o-lb" hidden><p class="sub" id="o-lbt"></p><input id="lbname" maxlength="8" placeholder="輸入暱稱（最多 8 字）" autocomplete="nickname"><button class="go" id="o-lbs">登上排行榜</button></div>
     <div class="col"><button class="go" id="o-again">再一局</button><button id="o-home">返回主頁</button></div>
   </section>
 </div>
@@ -557,7 +570,25 @@ function revive(){const c=rcost();if(mode!=='dead'||S.gold<c)return;S.gold-=c;G.
   for(const b of G.eb)boom(b.x,b.y,'#fff',2);G.eb=[];G.flash=.4;mode='play';show(null);save();sfx('revive');toast('復活！滿血再戰')}
 function end(){settle();mode='over';const nb=G.t>S.best;if(nb)S.best=G.t;save();show('over');
   $('#o-time').textContent=fmt(G.t);$('#o-kills').textContent=G.kills;$('#o-gold').textContent=G.gold;$('#o-xp').textContent=Math.round(G.xp);
-  $('#o-best').textContent=(nb?'新紀錄！':'最佳紀錄 '+fmt(S.best))+`・存活獎勵 +${G.bx} 經驗 +${G.bg} 金`+(S.lvl>G.lv0?`・本局升了 ${S.lvl-G.lv0} 級`:'')+(G.rs?`・復活花費 ${G.rs} 金`:'')}
+  $('#o-best').textContent=(nb?'新紀錄！':'最佳紀錄 '+fmt(S.best))+`・存活獎勵 +${G.bx} 經驗 +${G.bg} 金`+(S.lvl>G.lv0?`・本局升了 ${S.lvl-G.lv0} 級`:'')+(G.rs?`・復活花費 ${G.rs} 金`:'');$('#lbname').hidden=false;$('#o-lbs').hidden=false;lbCheck()}
+/* ---------- leaderboard (Google Apps Script) ---------- */
+const LB='https://script.google.com/macros/s/AKfycbwLin-itmDYrvZhb1nLyAWV0Ao4WGlqddBVMBZEZDySS8w8GFO_80TeiWQ_iAv6cHGerg/exec',LBON=typeof location!=='undefined'&&/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);let lbTop=null,lbRun=null;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+async function lbGet(){const j=await (await fetch(LB)).json();if(!j.ok)throw 0;return lbTop=j.top}
+const lbQual=(s,k)=>lbTop.length<10||s>lbTop[9].s||(s===lbTop[9].s&&k>lbTop[9].k);
+function lbRender(me){$('#lbl').innerHTML=lbTop.length?lbTop.map((o,i)=>{const k=SHIPS.find(x=>x.id===o.sh);
+  return `<li${i+1===me?' class="me"':''}><b>${i+1}</b><span class="nm">${esc(String(o.n).replace(/^'/,''))}</span><span class="tm">${fmt(o.s)}</span><small>${o.k} 架${k?'・'+esc(k.n):''}${o.r?'・復活 '+o.r+' 次':''}</small></li>`}).join(''):'<li><b></b><span class="nm">還沒有人上榜，快去搶第一！</span></li>'}
+function rank(){show('rank');$('#lbl').innerHTML='';$('#lbmsg').textContent='讀取中…';
+  lbGet().then(()=>{lbRender(0);$('#lbmsg').textContent='前 10 名・依存活時間排名，同秒數比擊墜數'}).catch(()=>{$('#lbmsg').textContent='讀取失敗，請稍後再試'})}
+function lbCheck(){$('#o-lb').hidden=true;if(!LBON||G.t<10)return;lbRun={s:Math.floor(G.t),k:G.kills,r:G.rv,sh:S.skin};const run=lbRun;
+  lbGet().then(()=>{if(mode!=='over'||lbRun!==run||!lbQual(run.s,run.k))return;$('#o-lb').hidden=false;$('#o-lbs').disabled=false;
+    $('#o-lbt').textContent='這局成績可以進前 10 名！留個名字吧';$('#lbname').value=S.nick||''}).catch(()=>{})}
+function lbSend(){const n=$('#lbname').value.replace(/[<>]/g,'').trim().slice(0,8),b=$('#o-lbs');if(!n){$('#lbname').focus();return}if(!lbRun)return;
+  b.disabled=true;$('#o-lbt').textContent='上傳中…';const run=lbRun;
+  fetch(LB,{method:'POST',body:JSON.stringify({...run,n})}).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;lbTop=j.top;S.nick=n;save();lbRun=null;
+    $('#lbname').hidden=true;b.hidden=true;$('#o-lbt').textContent=j.rank?`登上排行榜第 ${j.rank} 名！`:'差一點點，剛好被別人擠出前 10 名了';
+    try{window.umami&&umami.track('sky_rank',{rank:j.rank})}catch(e){}})
+  .catch(()=>{b.disabled=false;$('#o-lbt').textContent='上傳失敗，再按一次試試'})}
 function hangar(){show('hangar');$('#h-gold').textContent='● '+S.gold;
   const bar=(n,v)=>`<span>${n}</span><i><b style="width:${Math.min(100,v*100)}%"></b></i>`;
   $('#skins').innerHTML=SHIPS.map(k=>{const own=S.own.includes(k.id),use=S.skin===k.id;
@@ -643,7 +674,8 @@ $('#z-in').onclick=()=>tzoom(tz*1.25);$('#z-out').onclick=()=>tzoom(tz/1.25);
 function sndUI(){for(const d of document.querySelectorAll('.vol'))d.innerHTML='<span>音效</span>'+[1,2,3,4].map(i=>`<button data-l="${i}" aria-label="音量 ${i} 格" class="${i<=S.vol?'on':''}" style="height:${14+i*8}px"></button>`).join('')+`<small>${S.vol?S.vol+'/4':'靜音'}</small>`}
 wrap.addEventListener('click',e=>{const b=e.target.closest('.vol button');if(!b)return;const l=+b.dataset.l;S.vol=S.vol===l?l-1:l;save();sndUI();sfx('coin')});sndUI();
 $('#b-talent').onclick=()=>{talent();const m=$('#tmap'),sv=$('#tsvg'),k=sv.clientWidth/440;m.scrollLeft=(cc('core')[0]*k)-m.clientWidth/2;m.scrollTop=(cc('core')[1]*k)-m.clientHeight/2};
-$('#h-back').onclick=home;$('#t-back').onclick=home;
+$('#h-back').onclick=home;$('#t-back').onclick=home;$('#r-back').onclick=home;$('#b-rank').onclick=rank;$('#b-rank').hidden=!LBON;
+$('#o-lbs').onclick=lbSend;$('#lbname').onkeydown=e=>{if(e.key==='Enter')lbSend()};
 $('#pause-btn').onclick=pause;$('#bomb').onclick=e=>{useBomb();e.currentTarget.blur()};$('#p-resume').onclick=()=>{mode='play';show(null)};$('#p-home').onclick=()=>{settle();home()};
 $('#o-again').onclick=start;$('#o-home').onclick=home;$('#d-rev').onclick=revive;$('#d-end').onclick=end;
 home();if(migMsg)toast('天賦點數規則調整，已全部退回，請重新分配');
