@@ -9,8 +9,9 @@ const src = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const seg = (start) => { const a = src.indexOf(start); const b = src.indexOf('registerGame(', a); return src.slice(a, b); };
 const data = new Function(`${seg('const WHEEL_DEFAULT')}${seg('const TD_DEFAULT')}${seg('const WORD_PAIRS')}${seg('const WML_RAW')}${seg('const DRAW_LEVELS')}
 ${src.slice(src.indexOf('const ZY_KEYS'), src.indexOf('registerGame(', src.indexOf('const ZY_KEYS')))}
+${seg('// 比手畫腳題庫')}
 ${src.slice(src.indexOf('const JZ_BANK'), src.indexOf('registerGame(', src.indexOf('const JZ_BANK')))}
-return { WHEEL_DEFAULT, TD_DEFAULT, WORD_PAIRS, WML, DRAW_WORDS, DRAW_LEVELS, ZY_SETS, JZ_QS };`)();
+return { WHEEL_DEFAULT, TD_DEFAULT, WORD_PAIRS, WML, DRAW_WORDS, DRAW_LEVELS, ZY_SETS, JZ_QS, CH_WORDS };`)();
 
 let seed = 20261026;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -73,6 +74,10 @@ const GAMES = [
     intro: '要起來跑的喝酒遊戲：點手機翻開一張注音卡，例如ㄅ，每個人馬上在附近找一樣ㄅ開頭的東西拿回來，抱枕、報紙、保溫杯都算，大家拿的不能重複，最後一個找到的喝。',
     rules: ['點卡片翻開，大家一起看是哪個注音。', '每個人在附近找一樣這個注音開頭的東西拿回來，不能跟別人重複。', '最後一個拿回來的喝；找不到或跟別人重複也喝。', '按「下一關」換一張卡，再點一下翻開。'],
     examples: () => ['ㄅ → 抱枕、報紙、保溫杯、杯子、爸爸', 'ㄇ → 毛巾、帽子、面紙、馬克杯', 'ㄉ → 電池、打火機、刀子、燈泡', 'ㄒ → 鞋子、香水、吸管、洗髮精', 'ㄧ → 衣架、椅子、眼鏡、遙控器、牙刷'] },
+  { id: 'charades', slug: 'charades', name: '比手畫腳', kw: '比手畫腳 題目', count: `${flat(data.CH_WORDS).length} 個詞`, players: '2 人以上',
+    intro: '不用自己想題目的比手畫腳：演的人點手機翻開一個詞，只能用動作和表情演，不能說話、不能發出聲音，其他人搶答。題庫有動作、動物、職業、食物、電影卡通、成語、台灣在地、喝酒情境等上千個詞。',
+    rules: ['輪到演的人拿手機，點卡片偷看題目，別給其他人看到。', '只能用動作、表情演，不能說話、不能發出聲音、不能用嘴型。', '其他人搶答，猜到就按「下一個」換下一位演。', '誰喝你們自己決定，例如一直猜不到就演的人喝，或最後猜到的喝。'],
+    examples: () => sample(flat(data.CH_WORDS), 12) },
 ];
 
 const css = `
@@ -117,7 +122,7 @@ ${body}
 const write = (path, html) => { mkdirSync(new URL(`../${path}`, import.meta.url), { recursive: true }); writeFileSync(new URL(`../${path}index.html`, import.meta.url), html); };
 
 // 遊戲頁連到對應的題目清單
-const LIST_OF = { td: [['truth-questions', '真心話題目'], ['dare-ideas', '大冒險題目']], wheel: [['punishments', '喝酒懲罰題目']], wml: [['most-likely-questions', '誰最可能題目']], spy: [['spy-words', '誰是臥底詞庫']], draw: [['draw-guess-words', '你畫我猜題目']] };
+const LIST_OF = { td: [['truth-questions', '真心話題目'], ['dare-ideas', '大冒險題目']], wheel: [['punishments', '喝酒懲罰題目']], wml: [['most-likely-questions', '誰最可能題目']], spy: [['spy-words', '誰是臥底詞庫']], draw: [['draw-guess-words', '你畫我猜題目']], charades: [['charades-words', '比手畫腳題目']] };
 
 // 各遊戲頁
 for (const g of GAMES) {
@@ -208,6 +213,8 @@ const LISTS = [
     intro: '誰是臥底題目詞庫：每組兩個很像但不一樣的詞，一個給平民、一個給臥底。用乾杯遊戲機玩，手機會自動發詞，不用自己準備。' },
   { slug: 'draw-guess-words', unit: '個', game: 'draw', name: '你畫我猜題目', kw: '你畫我猜 題目', groups: Object.entries(data.DRAW_WORDS).map(([k, v]) => [data.DRAW_LEVELS[k] || k, v]),
     intro: '你畫我猜題目大全，分簡單、普通、困難（成語）三種難度。聚會、團康、喝酒都能用，用乾杯遊戲機玩還有手機畫布可以直接畫。' },
+  { slug: 'charades-words', unit: '個', game: 'charades', name: '比手畫腳題目', kw: '比手畫腳 題目', groups: Object.entries(data.CH_WORDS),
+    intro: '比手畫腳題目大全，分成日常動作、吃吃喝喝、喝酒派對、運動遊戲、職業人物、動物、東西、地方、台灣在地、情境劇、電影卡通、成語俗語等類別。用乾杯遊戲機玩，手機一次翻一個詞，演的人看完就能開始。' },
 ];
 const gameOf = id => GAMES.find(g => g.id === id);
 for (const l of LISTS) {
