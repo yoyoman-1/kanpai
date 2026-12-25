@@ -68,6 +68,10 @@ let ct=0;const clack=v=>{if(v<.4||ct>0)return;ct=.03;S.ball(v);snd(1100+random()
 export function brawlPins(dt,bs,onHit,onAll){ct-=dt;for(const r of racks){const c=bs.filter(b=>b.y<PH&&abs(b.x-r.x)<WALL+.2&&b.z<PZ+.5).map(b=>({b,on:true,gut:false,x:b.x-r.x,z:b.z,vx:b.vx,vz:b.vz}));if(c.length)r.live=true;if(!r.live)continue;const n0=r.pins.filter(p=>p.on&&p.th>.35).length;
   for(let left=min(dt,.05);left>1e-6;){const h=min(left,1/240);left-=h;for(const a of c){a.x+=a.vx*h;a.z+=a.vz*h}physics(h,c[0]||{on:false},r.pins);for(const a of c.slice(1))physics(1e-6,a,r.pins)}
   for(const a of c)Object.assign(a.b,{vx:a.vx,vz:a.vz});const n=r.pins.filter(p=>p.on&&p.th>.35).length;if(n>n0)onHit(n-n0);if(!r.all&&r.pins.every(p=>!p.on||p.th>.35)){r.all=true;onAll()}}}
+// 魔王用：全部重排、被人從 z 推開（s＝1 往前、-1 往後）、單支球瓶模型
+export function resetRacks(){for(const r of racks){r.live=true;r.all=false;r.pins.forEach(place)}}
+export function shovePins(z,s=1){for(const p of pins)if(p.th<.02&&!p.w&&(s>0?p.z<z:p.z>z)){knock(p,(p.x>0?1:-1)*(.5+random()),s*(1+random()*1.2));clack(3)}}
+let pmesh=null;export const pinMesh=()=>{const m=pmesh.clone();m.visible=true;return m};
 export const settled=()=>!ball.on&&pins.every(p=>!p.on||!p.w||(p.th>1.5&&hypot(p.vx,p.vz)<.15));
 const run=dt=>{ct-=dt;for(let left=min(dt,.1);left>1e-6;){const h=min(left,1/240);left-=h;physics(h)}};
 // 倒掉的瓶子收走；整格結束就重排
@@ -95,7 +99,7 @@ const ballMat=()=>new T.MeshStandardMaterial({roughness:.12,map:tex(256,128,(c,w
 function build(){const bm=ballMat(),pt=tex(8,128,(c,w,h)=>{c.fillStyle='#f8f4e8';c.fillRect(0,0,w,h);c.fillStyle='#cc2a22';c.fillRect(0,h*.27,w,5);c.fillRect(0,h*.34,w,5)});
  ball.m=mesh(new T.SphereGeometry(BR,32,20),bm);
  const pg=new T.LatheGeometry([[0,0],[.026,0],[.029,.01],[.05,.07],[.0605,.115],[.057,.16],[.04,.21],[.025,.255],[.0235,.28],[.03,.32],[.0325,.345],[.026,.37],[.012,.379],[0,.38]].map(p=>new T.Vector2(...p)),18);
- for(const p of pins)p.m=mesh(pg,new T.MeshStandardMaterial({map:pt,roughness:.3}));
+ for(const p of pins)p.m=mesh(pg,new T.MeshStandardMaterial({map:pt,roughness:.3}));pmesh=new T.Mesh(pg,new T.MeshStandardMaterial({map:pt,roughness:.3}));pmesh.castShadow=true;
  {const dm=new T.MeshStandardMaterial({map:pt,roughness:.3});for(const r of racks)if(r.x){const m=new T.InstancedMesh(pg,dm,10);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;sc.add(m);deco.push([r,m])}}
  // 手臂掛在鏡頭上：pivot 是肩膀，手拿著球
  arm=new T.Group();cam.add(arm);arm.position.set(.15,-.27,-.4);pivot=new T.Group();arm.add(pivot);const sk=mat('#d9a583',.65);

@@ -12,6 +12,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #top{position:fixed;top:max(10px,env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none}
 #t2{font-size:46px;line-height:1.05;color:#ffe08a}#t3{font-size:15px}
 #hp{position:relative;width:min(56vw,240px);height:12px;margin:6px auto;border:2px solid #1a0d08;background:#3a1512}#hp i{display:block;height:100%;background:#e8452f}
+#bhp{position:relative;width:min(70vw,320px);height:14px;margin:6px auto;border:2px solid #1a0d08;background:#2b2412}#bhp i{display:block;height:100%;background:#f0b323}#bhp::after{content:'阿伯';position:absolute;right:6px;top:-4px;font-size:13px}
 #score{display:flex;justify-content:center;gap:3px;font-size:14px;padding:0 60px;flex-wrap:wrap}
 .sb{display:flex;gap:3px;justify-content:center}.sb div{min-width:46px;padding:2px 5px;background:#0d1016c8;border:1px solid #fff5;text-align:center;font-size:14px}.sb .now{border-color:#ffe08a}.sb b,.sb i{display:block;font-style:normal}
 #tip{display:inline-block;margin:8px 12px 0;padding:5px 12px;border-radius:14px;background:#0d1016c8;font-size:15px;font-weight:700}
@@ -36,7 +37,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 </head><body>
 <canvas id="cv"></canvas><div id="pops"></div><div id="flash"></div><div id="red"></div><div id="blk"></div>
-<div id="top" class="st"><div id="score"></div><div id="t2"></div><div id="hp" class="hide"><i></i></div><div id="t3"></div><div id="tip"></div></div>
+<div id="top" class="st"><div id="score"></div><div id="t2"></div><div id="hp" class="hide"><i></i></div><div id="bhp" class="hide"><i></i></div><div id="t3"></div><div id="tip"></div></div>
 <div id="big" class="st"></div>
 <div id="fightUI" class="hide"><div id="joy"><i></i></div><button id="bThrow" class="btn">丟球</button><button id="bDodge" class="btn">閃</button></div>
 <button id="mute" class="btn" aria-label="音樂開關">♪</button>

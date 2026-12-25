@@ -55,7 +55,7 @@ const TRACK={pool:{bpm:88,v:.5,f(i,t,s){const b=i>>3,c=LOUNGE.ch[b%8],k=i&7;if(k
  gang:{bpm:178,v:.46,f(i,t,s){TRACK.fight.f(i,t,s,2);if((i&3)===2)drum(t,3200,.08,.25,'bandpass');if(i%32===0)note(t,35,s*14,.32,'sawtooth',260)}},
  dance:{bpm:DBPM,v:.5,f(i,t,s){const k=i&7,b=[45,45,48,43][(i>>3)%4];if(k%2===0)kick(t,.8);else drum(t,6500,.05,.16,'highpass');if(k===2||k===6)drum(t,1500,.13,.4,'bandpass');note(t,b-(k%2?0:12),s*.8,.32,'sawtooth',480);const m=DANCE[i%32];if(m){note(t,m,s*1.3,.13,'square',2600);note(t+.012,m+.12,s*1.2,.07,'sawtooth',3200)}}}};
 // 每幀呼叫：依目前狀態換曲，預排 0.18 秒；球飛出去時硬切
-function music(){if(!ac||ac.state!=='running')return;const m=G.mode,k=!MU.on?null:m==='aim'||m==='roll'||m==='end'&&G.clear?'pool':m==='brawl'?'fight':null;
+function music(){if(!ac||ac.state!=='running')return;const m=G.mode,k=!MU.on?null:m==='aim'||m==='roll'||m==='end'&&G.clear?'pool':m==='brawl'?G.boss?G.cine?null:'boss':'fight':null;
  if(k!==MU.k){if(MU.g){const g=MU.g;g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(0,ac.currentTime,.012);setTimeout(()=>g.disconnect(),500)}MU.k=k;MU.g=null;MU.i=0;if(k){MU.g=ac.createGain();MU.g.gain.value=TRACK[k].v;MU.g.connect(ac.destination);MU.t=ac.currentTime+.05}}
  if(!k)return;const q=TRACK[k],s=30/q.bpm;if(MU.t<ac.currentTime-.1)MU.t=ac.currentTime+.05;while(MU.t<ac.currentTime+.18){q.f(MU.i,MU.t+(MU.i&1?s*(q.sw||0):0),s);MU.i++;MU.t+=s}}
 
