@@ -417,7 +417,7 @@ sc.add(board);
 board.position.set(0, 0, 9.4);
 new Bake().box(4.4, 2.5, 0.1, "#2a5fa8", 0, 1.75, -0.06).box(4.6, 0.14, 0.2, "#f3dca6", 0, 3, 0).box(4.6, 0.14, 0.2, "#f3dca6", 0, 0.5, 0).box(0.14, 3.1, 0.2, "#f3dca6", -2.25, 1.55, 0).box(0.14, 3.1, 0.2, "#f3dca6", 2.25, 1.55, 0).done(board);
 sign("百發百中 打破送大獎", "#f9a825", "#8a1010", 4.2, 0.6, 0, 3.4, 0.05, 0, board);
-// 夜市轉盤靶：外圈 8 顆、內圈 3 顆，整盤一起轉
+// 夜市轉盤靶：外圈 8 顆、內圈 3 顆，整盤一起轉；四個角落另有 4 顆固定的
 var WHEEL = { y: 1.75, r: 1.12, v: 0 };
 var wheel = new T.Group();
 board.add(wheel);
@@ -448,21 +448,26 @@ wheel.position.set(0, WHEEL.y, 0.03);
   bulbs.done(wheel, true);
 }
 var balloons = [];
-for (const [n, r, a0] of [[8, 0.8, 0], [3, 0.31, PI / 2]]) for (let k = 0; k < n; k++) {
-  const a = a0 + k * PI * 2 / n, m = new T.Mesh(new T.SphereGeometry(0.22, 16, 12), new T.MeshLambertMaterial({ color: ["#ff4d5e", "#ffd23f", "#3ddc97", "#ff8fd0", "#4db8ff", "#ff9233"][(k + (n === 3 ? 2 : 0)) % 6], emissive: "#331111" }));
+function putBalloon(parent, x, y, z, turn, color, fixed) {
+  const m = new T.Mesh(new T.SphereGeometry(0.22, 16, 12), new T.MeshLambertMaterial({ color: ["#ff4d5e", "#ffd23f", "#3ddc97", "#ff8fd0", "#4db8ff", "#ff9233"][color % 6], emissive: "#331111" }));
   m.scale.y = 1.12;
-  m.position.set(cos(a) * r, sin(a) * r, 0.17);
-  m.rotation.z = a - PI / 2;
-  wheel.add(m);
-  balloons.push({ x: 0, y: 0, z: 9.6, r: 0.25, m, on: true, c: m.material.color });
+  m.position.set(x, y, z);
+  m.rotation.z = turn;
+  parent.add(m);
+  balloons.push({ x, y, z: 9.6, r: 0.25, m, on: true, c: m.material.color, fixed });
 }
+for (const [n, r, a0] of [[8, 0.8, 0], [3, 0.31, PI / 2]]) for (let k = 0; k < n; k++) {
+  const a = a0 + k * PI * 2 / n;
+  putBalloon(wheel, cos(a) * r, sin(a) * r, 0.17, a - PI / 2, k + (n === 3 ? 2 : 0), false);
+}
+[[-1.45, 2.62], [1.45, 2.62], [-1.45, 0.88], [1.45, 0.88]].forEach(([x, y], k) => putBalloon(board, x, y, 0.2, 0, k, true));
 // 破越多轉越快，破 3 顆、6 顆時反轉；on=false 時慢慢停下
 function spinWheel(dt, on) {
   const n = balloons.filter((b) => !b.on).length, dir = n >= 3 && n < 6 ? -1 : 1;
   WHEEL.v += ((on ? dir * (0.5 + n * 0.07) : 0) - WHEEL.v) * min(1, dt * 3);
   wheel.rotation.z += WHEEL.v * dt;
   const c = cos(wheel.rotation.z), s = sin(wheel.rotation.z);
-  for (const b of balloons) {
+  for (const b of balloons) if (!b.fixed) {
     b.x = b.m.position.x * c - b.m.position.y * s;
     b.y = WHEEL.y + b.m.position.x * s + b.m.position.y * c;
   }
