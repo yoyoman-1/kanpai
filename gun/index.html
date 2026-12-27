@@ -417,14 +417,57 @@ sc.add(board);
 board.position.set(0, 0, 9.4);
 new Bake().box(4.4, 2.5, 0.1, "#2a5fa8", 0, 1.75, -0.06).box(4.6, 0.14, 0.2, "#f3dca6", 0, 3, 0).box(4.6, 0.14, 0.2, "#f3dca6", 0, 0.5, 0).box(0.14, 3.1, 0.2, "#f3dca6", -2.25, 1.55, 0).box(0.14, 3.1, 0.2, "#f3dca6", 2.25, 1.55, 0).done(board);
 sign("百發百中 打破送大獎", "#f9a825", "#8a1010", 4.2, 0.6, 0, 3.4, 0.05, 0, board);
-var balloons = [];
-for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {
-  const x = (c - 2) * 0.78, y = 1.05 + r * 0.7, m = new T.Mesh(new T.SphereGeometry(0.24, 16, 12), new T.MeshLambertMaterial({ color: pick(["#ff4d5e", "#ffd23f", "#3ddc97", "#ff8fd0", "#ff9233"]), emissive: "#331111" }));
-  m.scale.y = 1.15;
-  m.position.set(x, y, 0.2);
-  board.add(m);
-  balloons.push({ x, y, z: 9.6, r: 0.27, m, on: true, c: m.material.color });
+// 夜市轉盤靶：外圈 8 顆、內圈 3 顆，整盤一起轉
+var WHEEL = { y: 1.75, r: 1.12, v: 0 };
+var wheel = new T.Group();
+board.add(wheel);
+wheel.position.set(0, WHEEL.y, 0.03);
+{
+  const face = tex(512, 512, (g, W) => {
+    const c = W / 2;
+    for (let k = 0; k < 16; k++) {
+      g.fillStyle = k % 2 ? "#f7ead0" : "#c9282d";
+      g.beginPath();
+      g.moveTo(c, c);
+      g.arc(c, c, c, k * PI / 8, (k + 1) * PI / 8);
+      g.fill();
+    }
+    for (const [r, col2] of [[0.54, "#f2b632"], [0.5, "#1f4f96"]]) {
+      g.fillStyle = col2;
+      g.beginPath();
+      g.arc(c, c, c * r, 0, PI * 2);
+      g.fill();
+    }
+  });
+  const disc = new T.Mesh(new T.CircleGeometry(WHEEL.r, 48), new T.MeshLambertMaterial({ map: face }));
+  disc.position.z = 0.02;
+  wheel.add(disc);
+  new Bake().add(new T.TorusGeometry(WHEEL.r, 0.045, 8, 48), "#f2b632", 0, 0, 0.02).cyl(0.07, 0.07, 0.08, "#f2b632", 0, 0, 0.05, PI / 2).done(wheel);
+  const bulbs = new Bake();
+  for (let k = 0; k < 16; k++) bulbs.sph(0.028, k % 2 ? "#fff6c8" : "#ff9a5c", cos(k * PI / 8) * WHEEL.r, sin(k * PI / 8) * WHEEL.r, 0.07);
+  bulbs.done(wheel, true);
 }
+var balloons = [];
+for (const [n, r, a0] of [[8, 0.8, 0], [3, 0.31, PI / 2]]) for (let k = 0; k < n; k++) {
+  const a = a0 + k * PI * 2 / n, m = new T.Mesh(new T.SphereGeometry(0.22, 16, 12), new T.MeshLambertMaterial({ color: ["#ff4d5e", "#ffd23f", "#3ddc97", "#ff8fd0", "#4db8ff", "#ff9233"][(k + (n === 3 ? 2 : 0)) % 6], emissive: "#331111" }));
+  m.scale.y = 1.12;
+  m.position.set(cos(a) * r, sin(a) * r, 0.17);
+  m.rotation.z = a - PI / 2;
+  wheel.add(m);
+  balloons.push({ x: 0, y: 0, z: 9.6, r: 0.25, m, on: true, c: m.material.color });
+}
+// 破越多轉越快，破 3 顆、6 顆時反轉；on=false 時慢慢停下
+function spinWheel(dt, on) {
+  const n = balloons.filter((b) => !b.on).length, dir = n >= 3 && n < 6 ? -1 : 1;
+  WHEEL.v += ((on ? dir * (0.5 + n * 0.07) : 0) - WHEEL.v) * min(1, dt * 3);
+  wheel.rotation.z += WHEEL.v * dt;
+  const c = cos(wheel.rotation.z), s = sin(wheel.rotation.z);
+  for (const b of balloons) {
+    b.x = b.m.position.x * c - b.m.position.y * s;
+    b.y = WHEEL.y + b.m.position.x * s + b.m.position.y * c;
+  }
+}
+spinWheel(0, true);
 var N = 260;
 var parts = Array.from({ length: N }, () => ({ t: 0 }));
 var pm = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial(), N);
@@ -957,12 +1000,11 @@ var track = (n, d) => {
   }
 };
 var SOOT = new T.MeshLambertMaterial({ color: "#2b2628" });
-var HOLES = Array.from({ length: 4 }, () => {
+var HOLES = Array.from({ length: 6 }, () => {
   const m = new T.Mesh(new T.CircleGeometry(0.035, 10), new T.MeshBasicMaterial({ color: "#05070c" }));
-  board.add(m);
   return m;
 });
-var MISS = ["板子後面好像有人……", "板子後面：「喂。」", "板子後面：「再一發你試試看。」"];
+var MISS = ["板子後面好像有人……", "板子後面：「喂。」", "板子後面：「誰啊？」", "板子後面：「我在喝珍奶欸。」", "板子後面：「再一發你試試看。」"];
 var cast = { owner: null, walker: null, extra: [] };
 var seen = [];
 try {
@@ -988,6 +1030,7 @@ function setStall() {
   for (const h of HOLES) h.visible = false;
   cast.owner = person("pot", 2.75, 10.4, -0.6);
   G.ev = null;
+  WHEEL.v = 0.5;
   G.holes = 0;
   G.walkIn = 4;
 }
@@ -995,6 +1038,7 @@ function giveCup(e) {
   e.cup = new Bake().cyl(0.1, 0.075, 0.26, "#c99a6b", 0, -0.12, 0).cyl(0.1, 0.1, 0.03, "#fff", 0, -0.26, 0).done(e.gun);
 }
 function tickStall(dt) {
+  spinWheel(dt, true);
   const w = cast.walker, o = cast.owner;
   o.flinch = max(0, o.flinch - dt * 4);
   pose(o);
@@ -1023,7 +1067,14 @@ function judgeStall(h, x, y) {
   if (h.k === "thing") say(cast.owner, pick(["那個不是獎品啦！", "那攤要賠的喔！", "氣球在前面！"]));
   if (h.k === "board") {
     const m = HOLES[G.holes];
-    m.position.set(x, y, 0.002);
+    const dy = y - WHEEL.y, c = cos(wheel.rotation.z), s = sin(wheel.rotation.z);
+    if (hypot(x, dy) < WHEEL.r) {
+      wheel.add(m);
+      m.position.set(x * c + dy * s, dy * c - x * s, 0.03);
+    } else {
+      board.add(m);
+      m.position.set(x, y, 0.002);
+    }
     m.visible = true;
     if (++G.holes >= HOLES.length) return startEvent("boba", [0, 1.55, 7]);
     pop(MISS[G.holes - 1], "say", 2, () => [0, 2.95, 9.4]);
@@ -1086,6 +1137,7 @@ function bringBoss() {
 function tickEvent(dt) {
   const E = EVENTS[G.ev], t0 = G.et, late = E.fall === undefined;
   G.et += dt;
+  spinWheel(dt, false);
   const at = (t) => t0 <= t && G.et > t;
   if (!late && at(E.fall)) {
     bringBoss();
@@ -1984,6 +2036,7 @@ function step(dt) {
   } else if (G.mode === "cut") {
     tickEvent(dt);
   } else if (G.mode === "title") {
+    spinWheel(dt, true);
     P.yaw = sin(performance.now() / 3e3) * 0.12;
     P.pitch = 0.06;
   }
@@ -2082,6 +2135,6 @@ addEventListener("keydown", (e) => {
   if (e.code === "KeyQ") equip(ids[(ids.indexOf(gun.id) + 1) % ids.length]);
 });
 $("how").textContent = touch ? "點氣球就會開火，也可以用左下搖桿瞄準" : "滑鼠瞄準，左鍵開火，R 換彈";
-window.__g = { cam, board, cast: () => cast, actor: () => actor, seen: () => seen, EVENTS, G, P, KIND, chains, advance, roll, slapTarget, spawn, explode, newChain, retryWave, newGame, clearAll, smash, hurtMe, GUNS, equip, foes, shots, picks, gun, inp, step, shoot, FOES, talk, startWave, balloons, breakables, trace, fwd, eyePos, render: () => ren.render(sc, cam), info: () => ren.info.render.calls + " calls / " + ren.info.render.triangles + " tris", manual: false };
+window.__g = { cam, board, wheel, cast: () => cast, actor: () => actor, seen: () => seen, EVENTS, G, P, KIND, chains, advance, roll, slapTarget, spawn, explode, newChain, retryWave, newGame, clearAll, smash, hurtMe, GUNS, equip, foes, shots, picks, gun, inp, step, shoot, FOES, talk, startWave, balloons, breakables, trace, fwd, eyePos, render: () => ren.render(sc, cam), info: () => ren.info.render.calls + " calls / " + ren.info.render.triangles + " tris", manual: false };
 requestAnimationFrame(loop);
 </script></body></html>
