@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>百發百中</title>
+<meta name="description" content="台灣夜市射氣球小遊戲。一把 BB 槍、二十發、打破八顆就送大獎。免下載，手機、電腦都能玩。">
+<meta property="og:title" content="百發百中｜夜市射氣球">
+<meta property="og:description" content="一把 BB 槍、二十發、打破八顆就送大獎。免下載，手機、電腦都能玩。">
+<meta property="og:image" content="https://yoyoman-1.github.io/kanpai/gun/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://yoyoman-1.github.io/kanpai/gun/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://yoyoman-1.github.io/kanpai/gun/">
+<link rel="icon" href="../icon-192.png">
+<script>if(/github\.io$/.test(location.hostname)){const s=document.createElement('script');s.defer=true;s.src='https://cloud.umami.is/script.js';s.dataset.websiteId='7116ffc5-6612-4917-9ff3-f57cf074b807';document.head.append(s)}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--red:#d3202f;--cream:#fff3d6;--pink:#ff4f8b;--ink:#1d0f1a;--l:env(safe-area-inset-left);--r:env(safe-area-inset-right);--b:env(safe-area-inset-bottom);--t:env(safe-area-inset-top)}
+html,body{margin:0;height:100%;overflow:hidden;background:#141a35;color:var(--cream);font:700 16px/1.5 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hide{display:none!important}button{font:inherit;color:inherit;cursor:pointer;touch-action:none}button:focus-visible{outline:3px solid #fff}
+#hud,#fx{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 0 var(--ink),0 0 5px var(--ink)}#hud button{pointer-events:auto}
+#cross{position:absolute;left:50%;top:50%;width:0;height:0}#cross i{position:absolute;background:#fff;box-shadow:0 0 0 1px #0008}
+#cross i:nth-child(1){width:2px;height:9px;left:-1px;bottom:var(--s)}#cross i:nth-child(2){width:2px;height:9px;left:-1px;top:var(--s)}#cross i:nth-child(3){height:2px;width:9px;top:-1px;right:var(--s)}#cross i:nth-child(4){height:2px;width:9px;top:-1px;left:var(--s)}#cross.on i{background:#ff5252}
+#mark{position:absolute;left:50%;top:50%;font-size:34px;line-height:0;transform:translate(-50%,-2px);opacity:0;color:#fff}
+#top{position:absolute;top:calc(12px + var(--t));left:0;right:0;text-align:center}#wave{font-size:22px;font-weight:900}#left{font-size:15px}
+#bhp{width:min(38vw,340px);height:14px;margin:4px auto;background:#0009;border:2px solid var(--cream)}#bhp i{display:block;height:100%;background:var(--red)}
+#life{position:absolute;left:calc(14px + var(--l));top:calc(66px + var(--t));width:min(24vw,130px)}#life div{height:12px;background:#0009;border:2px solid var(--cream)}#life i{display:block;height:100%;background:#ff4f5e}
+#tip{position:absolute;right:calc(14px + var(--r));top:calc(62px + var(--t));text-align:right;font-size:20px;font-weight:900;color:#ffe08a}
+#ammo{position:absolute;right:calc(16px + var(--r));bottom:calc(218px + var(--b));text-align:right;line-height:1.1}#ammo b{font-size:38px;font-weight:900}#ammo small{display:block;font-size:14px}
+.rb{position:absolute;border-radius:50%;border:2px solid var(--cream);background:#1d0f1abb;padding:0}
+#fire{right:calc(18px + var(--r));bottom:calc(34px + var(--b));width:96px;height:96px;font-size:24px;font-weight:900;background:#d3202fcc}#fire.on{background:#ff6a5e}
+#duck{right:calc(124px + var(--r));bottom:calc(24px + var(--b));width:62px;height:62px}#duck.on{background:#2a7d6b}#roll{right:calc(30px + var(--r));bottom:calc(142px + var(--b));width:66px;height:66px;background:#2f5fb3cc}#roll.wait{opacity:.35}
+#hint{position:absolute;left:calc(14px + var(--l));top:calc(160px + var(--t));background:#1d0f1acc;padding:6px 10px;font-size:14px;white-space:pre-line}
+#load{right:calc(134px + var(--r));bottom:calc(98px + var(--b));width:54px;height:54px;font-size:14px}
+#auto{position:absolute;left:calc(14px + var(--l));top:calc(108px + var(--t));min-height:44px;padding:0 12px;border:2px solid var(--cream);background:#1d0f1abb;font-size:14px}#auto.on{background:#2a7d6b}
+#mute{position:absolute;left:calc(14px + var(--l));top:calc(12px + var(--t));width:44px;height:44px;border:2px solid var(--cream);background:#1d0f1abb;font-size:14px;padding:0}
+#guns{position:absolute;left:50%;bottom:calc(8px + var(--b));transform:translateX(-50%);display:flex;gap:5px;opacity:.95}#guns button{min-width:44px;height:44px;border:2px solid #fff6;background:#1d0f1abb;font-size:13px;padding:0 8px;white-space:nowrap}#guns .on{border-color:#ffe08a;color:#ffe08a}
+.touch #guns{left:calc(12px + var(--l));transform:none;bottom:calc(12px + var(--b))}.mouse .rb,.mouse #auto{display:none}.mouse #ammo{bottom:calc(30px + var(--b))}
+#joy{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid #fff7;background:#0004}#joy i{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:var(--cream)}
+#hurt{position:absolute;inset:0;box-shadow:inset 0 0 110px 34px #e0201c;opacity:0}#dir{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0}#dir::before{content:"";position:absolute;left:-38px;top:-118px;width:76px;height:14px;background:#ff4433;border-radius:50% 50% 0 0}
+#big{position:absolute;top:26%;left:0;right:0;text-align:center;font-size:clamp(34px,10vw,76px);font-weight:900;line-height:1.1;opacity:0;transition:opacity .3s}
+.pop{position:absolute;left:0;top:0;white-space:nowrap;font-weight:900}.say{background:var(--cream);color:var(--ink);text-shadow:none;padding:4px 10px;font-size:15px}.warn{color:#ff4433;font-size:34px;line-height:1}
+#talk{position:fixed;left:0;right:0;bottom:0;padding:20px 22px calc(30px + var(--b));background:var(--red);min-height:150px;font-size:21px;cursor:pointer}#talk div{max-width:640px;margin:auto}#talk b{display:block;font-size:16px;color:#ffe08a}#talk small{float:right;font-size:14px}
+.full{position:fixed;inset:0;display:flex;overflow:auto;touch-action:pan-y;padding:calc(18px + var(--t)) 18px calc(22px + var(--b))}
+#title{flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;background:linear-gradient(#0000 45%,#1d0f1aee 78%)}#title h1{margin:0;font-size:clamp(58px,17vw,120px);line-height:1;font-weight:900;color:var(--cream);-webkit-text-stroke:3px var(--red);paint-order:stroke fill;text-shadow:0 5px 0 var(--red)}#title p{margin:12px 0 16px}
+.go{border:0;background:var(--red);min-height:56px;padding:0 34px;font-size:21px;font-weight:900}
+#pause{background:#1d0f1acc;align-items:center;justify-content:center;font-size:26px}
+#end{background:#1d0f1ac8}#paper{margin:auto;width:min(420px,100%);background:#f7e3e6;color:#2a1218;padding:20px}#paper h2{margin:0;font-size:28px;line-height:1.2;font-weight:900}#paper p{margin:4px 0 10px;font-size:15px}#paper table{width:100%;border-collapse:collapse;font-size:15px}#paper td{padding:5px 0;border-bottom:1px dashed #b98a92}#paper td+td{text-align:right}#paper tr.sum td{font-size:20px;font-weight:900;color:#b0121f;border:0}#paper button{width:100%;margin-top:10px;color:#fff}#paper button+button{background:#4a2b3a}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+</head><body><canvas id="cv"></canvas>
+<div id="fx"><div id="hurt"></div><div id="dir"></div><div id="pops"></div></div>
+<div id="hud" class="hide"><div id="cross"><i></i><i></i><i></i><i></i></div><div id="mark">✕</div>
+<div id="top"><div id="wave"></div><div id="left"></div><div id="bhp" class="hide"><i></i></div></div><div id="life">體力<div><i></i></div></div><div id="tip"></div>
+<div id="big"></div><div id="hint" class="hide"></div><div id="joy" class="hide"><i></i></div><div id="ammo"><small></small><b></b></div>
+<button id="mute">聲音</button><button id="auto">自動開火</button><button id="load" class="rb">換彈</button><button id="duck" class="rb">蹲</button><button id="roll" class="rb hide">翻滾</button><button id="fire" class="rb">開火</button><div id="guns"></div></div>
+<div id="talk" class="hide"><div><b></b><span></span><small>點一下繼續</small></div></div>
+<div id="title" class="full"><h1>百發百中</h1><p>慈聖宮夜市・射氣球<br>打破 8 顆就送大獎</p><button id="start" class="go">來一場</button><p id="how"></p></div>
+<div id="pause" class="full hide">點一下繼續</div><div id="end" class="full hide"><div id="paper"></div></div>
+<script type="module">
+// src/core.js
+var { PI, sin, cos, abs, min, max, hypot, atan2, random } = Math;
+var clamp = (v2, a, b) => max(a, min(b, v2));
+var pick = (a) => a[random() * a.length | 0];
+var rnd = (a, b) => a + random() * (b - a);
+var wrap = (a) => atan2(sin(a), cos(a));
+function raySphere(o, d, x, y, z, r) {
+  const a = x - o.x, b = y - o.y, c = z - o.z, t = a * d.x + b * d.y + c * d.z;
+  const m = a * a + b * b + c * c - t * t;
+  if (t < 0 || m > r * r) return Infinity;
+  return max(0, t - Math.sqrt(r * r - m));
+}
+function rayBox(o, d, b) {
+  let lo = 0, hi = Infinity;
+  for (const k of ["x", "y", "z"]) {
+    const p = o[k], v2 = d[k], a = b[k + 0], c = b[k + 1];
+    if (abs(v2) < 1e-9) {
+      if (p < a || p > c) return Infinity;
+      continue;
+    }
+    const t1 = (a - p) / v2, t2 = (c - p) / v2;
+    lo = max(lo, min(t1, t2));
+    hi = min(hi, max(t1, t2));
+    if (lo > hi) return Infinity;
+  }
+  return lo;
+}
+var rayBoxes = (o, d, list) => list.reduce((t, b) => min(t, rayBox(o, d, b)), Infinity);
+function pushOut(p, r, list) {
+  for (const b of list) {
+    const cx = clamp(p.x, b.x0, b.x1), cz = clamp(p.z, b.z0, b.z1), dx = p.x - cx, dz = p.z - cz, d = hypot(dx, dz);
+    if (d >= r) continue;
+    if (d > 1e-6) {
+      p.x = cx + dx / d * r;
+      p.z = cz + dz / d * r;
+      continue;
+    }
+    const s = [[p.x - b.x0, "x", b.x0 - r], [b.x1 - p.x, "x", b.x1 + r], [p.z - b.z0, "z", b.z0 - r], [b.z1 - p.z, "z", b.z1 + r]].sort((m, n) => m[0] - n[0])[0];
+    p[s[1]] = s[2];
+  }
+}
+function coverSpot(b, p) {
+  const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, dx = cx - p.x, dz = cz - p.z;
+  const hx = (b.x1 - b.x0) / 2 + 0.5, hz = (b.z1 - b.z0) / 2 + 0.5;
+  return abs(dz) / hz > abs(dx) / hx ? { x: cx, z: cz + Math.sign(dz) * hz } : { x: cx + Math.sign(dx) * hx, z: cz };
+}
+var ARENA = { x: 5.9, z0: -21, z1: 15.6 };
+var GUNS = {
+  pistol: { name: "BB 手槍", dmg: 1, rate: 0.2, mag: 12, reserve: Infinity, reload: 1, spread: 4e-3, kick: 0.018 },
+  smg: { name: "連發 BB 槍", dmg: 0.75, rate: 0.085, mag: 30, reserve: 90, reload: 1.5, spread: 0.02, kick: 9e-3, auto: 1 },
+  shotgun: { name: "鹽酥雞噴子", dmg: 0.65, rate: 0.75, mag: 6, reserve: 24, reload: 1.7, spread: 0.055, pellets: 8, kick: 0.06 },
+  rocket: { name: "沖天炮筒", dmg: 7, rate: 0.9, mag: 1, reserve: 6, reload: 1.3, spread: 0, kick: 0.08, rocket: 1 }
+};
+var FOES = {
+  kid: { name: "小弟", hp: 3, speed: 2.7, burst: 2, gap: 0.3, cool: [1.4, 2.6], dmg: 7, tip: 100 },
+  run: { name: "拖鞋仔", hp: 2, speed: 4.3, melee: 1, dmg: 12, tip: 120 },
+  auto: { name: "連發仔", hp: 4, speed: 2.4, burst: 6, gap: 0.11, cool: [1.9, 3], dmg: 4, tip: 180 },
+  pot: { name: "鍋蓋仔", hp: 4, speed: 1.7, burst: 1, gap: 0.3, cool: [1.6, 2.4], dmg: 9, shield: 1, tip: 200 },
+  boss: { name: "阿彪", hp: 60, speed: 2.6, burst: 5, gap: 0.13, cool: [1.3, 2], dmg: 7, boss: 1, tip: 1e3 }
+};
+var WAVES = [
+  { say: "你給我站住！", foes: ["kid", "kid", "kid"], gift: "smg" },
+  { say: "叫人！快叫人！", foes: ["kid", "run", "kid", "run", "kid"], gift: "shotgun" },
+  { say: "廚房的也出來！", foes: ["pot", "auto", "run", "pot", "auto", "run", "run"], gift: "rocket" },
+  { say: "我自己來。", foes: ["boss", "kid", "kid"] }
+];
+var MAX_ALIVE = 5;
+var ROLL = { time: 0.42, speed: 8.5, safe: 0.32, cool: 1.2 };
+var SLAP = { dmg: 2.5, range: 1.75, rate: 0.45, push: 7 };
+var STUN = { time: 0.45, guard: 1.1, bossNeed: 9, bossTime: 0.7, bossGuard: 4 };
+function rank(tip, bill, acc) {
+  const net = tip - bill;
+  if (net < 0) return "賠到要去洗碗";
+  if (net > 5000 && acc >= 0.55) return "夜市槍神";
+  return net > 3500 ? "這條街你最大" : "勉強走得出去";
+}
+
+// src/world.js
+import * as T from "three";
+var cv = document.getElementById("cv");
+var ren = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: "high-performance" });
+ren.toneMapping = T.ACESFilmicToneMapping;
+ren.toneMappingExposure = 1.25;
+var sc = new T.Scene();
+sc.background = new T.Color("#141a35");
+sc.fog = new T.Fog("#1b2040", 16, 52);
+var cam = new T.PerspectiveCamera(70, 1, 0.03, 90);
+cam.rotation.order = "YXZ";
+sc.add(cam);
+var baseFov = 66;
+function size() {
+  ren.setPixelRatio(min(devicePixelRatio, 2));
+  ren.setSize(innerWidth, innerHeight, false);
+  cam.aspect = innerWidth / innerHeight;
+  cam.fov = baseFov = cam.aspect < 1 ? 78 : 66;
+  cam.updateProjectionMatrix();
+}
+addEventListener("resize", size);
+size();
+var LIT = new T.MeshLambertMaterial({ vertexColors: true });
+var GLOW = new T.MeshBasicMaterial({ vertexColors: true });
+var Bake = class {
+  constructor() {
+    this.g = [];
+  }
+  add(geo, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+    const g = geo.index ? geo.toNonIndexed() : geo, n = g.attributes.position.count, col2 = new Float32Array(n * 3), k = new T.Color(c);
+    for (let i = 0; i < n; i++) k.toArray(col2, i * 3);
+    g.setAttribute("color", new T.BufferAttribute(col2, 3));
+    g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1)));
+    this.g.push(g);
+    return this;
+  }
+  box(w, h, d, c, x, y, z, rx, ry, rz) {
+    return this.add(new T.BoxGeometry(w, h, d), c, x, y, z, rx, ry, rz);
+  }
+  cyl(a, b, h, c, x, y, z, rx, ry, rz, s = 12) {
+    return this.add(new T.CylinderGeometry(a, b, h, s), c, x, y, z, rx, ry, rz);
+  }
+  sph(r, c, x, y, z) {
+    return this.add(new T.SphereGeometry(r, 14, 10), c, x, y, z);
+  }
+  cap(r, l, c, x, y, z, rx, ry, rz) {
+    return this.add(new T.CapsuleGeometry(r, l, 4, 10), c, x, y, z, rx, ry, rz);
+  }
+  done(parent = sc, glow = false) {
+    const out2 = new T.BufferGeometry();
+    for (const k of ["position", "normal", "color"]) {
+      const a = new Float32Array(this.g.reduce((s, g) => s + g.attributes[k].array.length, 0));
+      let i = 0;
+      for (const g of this.g) {
+        a.set(g.attributes[k].array, i);
+        i += g.attributes[k].array.length;
+      }
+      out2.setAttribute(k, new T.BufferAttribute(a, 3));
+    }
+    const m = new T.Mesh(out2, glow ? GLOW : LIT);
+    parent.add(m);
+    return m;
+  }
+};
+function tex(w, h, draw) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  draw(c.getContext("2d"), w, h);
+  const t = new T.CanvasTexture(c);
+  t.colorSpace = T.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+function sign(txt, bg, fg, w, h, x, y, z, ry, parent = sc) {
+  const vert = h > w, t = tex(vert ? 128 : 512, vert ? 512 : 128, (g, W, H) => {
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+    g.strokeStyle = fg;
+    g.lineWidth = 8;
+    g.strokeRect(8, 8, W - 16, H - 16);
+    g.fillStyle = fg;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    const s = min(92, (vert ? H : W) * 0.86 / txt.length);
+    g.font = `900 ${s}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;
+    [...txt].forEach((c, i) => {
+      const o = (i - (txt.length - 1) / 2) * s * 1.06;
+      vert ? g.fillText(c, W / 2, H / 2 + o) : g.fillText(c, W / 2 + o, H / 2 + 4);
+    });
+  });
+  const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t }));
+  m.position.set(x, y, z);
+  m.rotation.y = ry;
+  parent.add(m);
+  return m;
+}
+sc.add(new T.HemisphereLight("#9fb0ff", "#6b3f2a", 1.5));
+var sun = new T.DirectionalLight("#ffd9a0", 1.5);
+sun.position.set(3, 9, 8);
+sc.add(sun);
+for (const [c, z] of [["#ff9a4a", 8], ["#ff5a7a", -5], ["#ffb23d", -17]]) {
+  const l = new T.PointLight(c, 45, 17, 1.6);
+  l.position.set(0, 3.6, z);
+  sc.add(l);
+}
+var solids = [];
+var covers = [];
+var breakables = [];
+var S = new Bake();
+var L = new Bake();
+var solid = (x, z, w, d, h, cover) => {
+  const b = { x0: x - w / 2, x1: x + w / 2, y0: 0, y1: h, z0: z - d / 2, z1: z + d / 2 };
+  solids.push(b);
+  if (cover) covers.push(b);
+  return b;
+};
+var road = tex(512, 1024, (g, W, H) => {
+  g.fillStyle = "#3c3b48";
+  g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 5e3; i++) {
+    g.fillStyle = pick(["#4a4856", "#33323e", "#55505c"]);
+    g.fillRect(random() * W, random() * H, 2, 2);
+  }
+  for (let i = 0; i < 12; i++) {
+    g.fillStyle = "#2f2e3a";
+    g.fillRect(random() * W, random() * H, rnd(40, 120), rnd(40, 110));
+  }
+  g.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 26; i++) {
+    const x = random() * W, y = random() * H, r = rnd(30, 90), q = g.createRadialGradient(x, y, 0, x, y, r);
+    q.addColorStop(0, pick(["#6b3418", "#5e1f33", "#1c3d5e", "#5c4413"]));
+    q.addColorStop(1, "#000");
+    g.fillStyle = q;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+});
+var ground = new T.Mesh(new T.PlaneGeometry(20, 48), new T.MeshLambertMaterial({ map: road }));
+ground.rotation.x = -PI / 2;
+ground.position.z = -3;
+sc.add(ground);
+var flats = tex(1024, 512, (g, W, H) => {
+  g.fillStyle = "#39324a";
+  g.fillRect(0, 0, W, H);
+  for (let y = 20; y < H; y += 100) for (let x = 16; x < W; x += 84) {
+    g.fillStyle = random() < 0.5 ? pick(["#ffd27a", "#ffe9b8", "#9fd8e8", "#ff9d6b"]) : "#1d1a2b";
+    g.fillRect(x, y, 58, 58);
+    g.strokeStyle = "#6d6478";
+    g.lineWidth = 3;
+    for (let i = 0; i < 6; i++) {
+      g.beginPath();
+      g.moveTo(x + i * 11.6, y);
+      g.lineTo(x + i * 11.6, y + 58);
+      g.stroke();
+    }
+    g.strokeRect(x, y, 58, 58);
+    if (random() < 0.35) {
+      g.fillStyle = "#8d8a94";
+      g.fillRect(x + 10, y + 62, 34, 22);
+    }
+  }
+});
+for (const s of [-1, 1]) {
+  const m = new T.Mesh(new T.PlaneGeometry(46, 16), new T.MeshBasicMaterial({ map: flats, color: "#8c86a8" }));
+  m.position.set(s * 9.6, 8, -4);
+  m.rotation.y = -s * PI / 2;
+  sc.add(m);
+}
+var KIND = {
+  melon: { r: 0.19, price: 80, name: "西瓜", c: ["#e8353b", "#2f7d32"], sfx: "splat", make: (b) => b.sph(0.19, "#2f8f3a", 0, 0, 0) },
+  bottle: { r: 0.11, price: 45, name: "台啤空瓶", c: ["#3f9b57", "#9be0a8"], sfx: "glass", make: (b) => b.cyl(0.045, 0.05, 0.2, "#2f8a4a", 0, 0, 0).cyl(0.018, 0.035, 0.12, "#2f8a4a", 0, 0.15, 0) },
+  lantern: { r: 0.3, price: 150, name: "燈籠", c: ["#ff5436", "#ffd04a"], sfx: "pop", glow: 1, make: (b) => b.sph(0.27, "#ff4a2a", 0, 0, 0).cyl(0.13, 0.13, 0.5, "#ffc63d", 0, 0, 0).cyl(0.03, 0.03, 0.3, "#ffc63d", 0, -0.38, 0) },
+  tank: { r: 0.34, price: 300, name: "魚缸", c: ["#7fd4ff", "#ff8a2a"], sfx: "glass", make: (b) => b.box(0.6, 0.4, 0.4, "#5cc3ef", 0, 0, 0).box(0.62, 0.05, 0.42, "#e9f7ff", 0, 0.2, 0).box(0.12, 0.06, 0.03, "#ff7a1a", 0.1, 0.02, 0.21).box(0.1, 0.05, 0.03, "#ff7a1a", -0.15, -0.08, 0.21) },
+  gas: { r: 0.3, price: 500, name: "瓦斯桶", c: ["#ffb02e", "#ff4a1c"], sfx: "boom", boom: 1, make: (b) => b.cyl(0.21, 0.21, 0.55, "#d9dde2", 0, 0, 0).sph(0.21, "#d9dde2", 0, 0.27, 0).cyl(0.1, 0.1, 0.14, "#c0392b", 0, 0.5, 0).box(0.43, 0.1, 0.43, "#c0392b", 0, 0, 0) }
+};
+var protoGeo = {};
+function putBreakable(kind, x, y, z) {
+  const k = KIND[kind];
+  if (!protoGeo[kind]) {
+    const m2 = k.make(new Bake()).done(sc, k.glow);
+    sc.remove(m2);
+    protoGeo[kind] = m2;
+  }
+  const m = protoGeo[kind].clone();
+  m.position.set(x, y, z);
+  m.rotation.y = rnd(-0.3, 0.3);
+  sc.add(m);
+  breakables.push({ ...k, kind, x, y, z, m, on: true });
+}
+function resetBreakables() {
+  for (const b of breakables) {
+    b.on = true;
+    b.m.visible = true;
+  }
+}
+var STALLS = [
+  ["大腸包小腸", "#c62828", "#ffe082", 10, -1],
+  ["鹽酥雞", "#f9a825", "#7a1212", 6, 1],
+  ["現切西瓜", "#1b7a3d", "#ffffff", 2.4, -1, "melon"],
+  ["撈金魚", "#0277bd", "#ffffff", -1.4, 1, "tank"],
+  ["臭豆腐", "#4a148c", "#ffeb3b", -8.6, -1],
+  ["手搖飲", "#00838f", "#ffffff", -8.6, 1, "bottle"],
+  ["蚵仔煎", "#d84315", "#fff3c4", -13.4, -1, "bottle"],
+  ["套圈圈", "#ad1457", "#ffffff", -13.4, 1, "bottle"]
+];
+for (const [name, bg, fg, z, s, goods] of STALLS) {
+  const x = s * 7;
+  solid(x, z, 1.9, 3.2, 1.05);
+  solids.at(-1).y1 = 1.02;
+  S.box(1.7, 0.95, 3, "#8d97a3", x, 0.5, z).box(1.9, 0.07, 3.2, "#dfe5ea", x, 1, z).box(0.04, 0.7, 2.9, bg, x - s * 0.88, 0.5, z);
+  for (const d of [-1.5, 1.5]) S.cyl(0.035, 0.035, 2.6, "#c7ccd2", x - s * 0.85, 1.3, z + d).cyl(0.035, 0.035, 2.9, "#c7ccd2", x + s * 0.8, 1.45, z + d);
+  for (let i = 0; i < 6; i++) S.box(2.3, 0.05, 0.55, i % 2 ? "#f5f0e6" : bg, x - s * 0.1, 2.72, z - 1.38 + i * 0.55, 0, 0, -s * 0.14);
+  sign(name, bg, fg, 2.8, 0.7, x - s * 1.12, 2.3, z, -s * PI / 2);
+  L.sph(0.09, "#fff2b8", x, 2.35, z - 0.8).sph(0.09, "#fff2b8", x, 2.35, z + 0.8);
+  if (goods) for (let i = 0, n = goods === "tank" ? 3 : 6; i < n; i++) putBreakable(goods, x - s * 0.45, goods === "tank" ? 1.24 : goods === "melon" ? 1.22 : 1.14, z - 1.2 + i * 2.4 / (n - 1));
+  else for (let i = 0; i < 8; i++) S.cyl(0.06, 0.06, 0.26, pick(["#a63d2a", "#c98a3a", "#7a3a22"]), x - s * 0.4, 1.1, z - 1.2 + i * 0.34, 0, 0, PI / 2);
+}
+for (const s of [-1, 1]) {
+  solids.push({ x0: s > 0 ? 6.3 : -9, x1: s > 0 ? 9 : -6.3, y0: 0, y1: 3, z0: -23, z1: 18 });
+}
+for (let i = 0; i < 9; i++) {
+  const z = 14 - i * 4;
+  S.cyl(0.02, 0.02, 13, "#22202c", 0, 4.1, z, 0, 0, PI / 2, 4);
+  for (let k = -2; k <= 2; k++) k % 2 === 0 && i % 2 ? putBreakable("lantern", k * 2.2, 3.65, z) : L.sph(0.075, pick(["#ffe28a", "#ff8a5c", "#8ae0ff"]), k * 2.2, 4, z);
+}
+function table(x, z) {
+  S.cyl(0.62, 0.62, 0.06, "#d33a2c", x, 0.76, z).cyl(0.05, 0.05, 0.74, "#9aa2ab", x, 0.38, z);
+  for (let i = 0; i < 4; i++) {
+    const a = i * PI / 2 + 0.6;
+    S.cyl(0.14, 0.17, 0.42, pick(["#e23b2e", "#2a6fd6"]), x + cos(a) * 0.95, 0.21, z + sin(a) * 0.95);
+  }
+  solid(x, z, 0.9, 0.9, 0.8);
+  putBreakable("bottle", x - 0.2, 0.9, z);
+  putBreakable("bottle", x + 0.25, 0.9, z + 0.1);
+}
+function crates(x, z) {
+  for (let i = 0; i < 2; i++) for (let k = 0; k < 3; k++) S.box(0.78, 0.36, 0.7, ["#e0b13a", "#2f79c9", "#d6452f"][(i + k) % 3], x - 0.4 + i * 0.8, 0.19 + k * 0.37, z).box(0.6, 0.06, 0.72, "#2a2430", x - 0.4 + i * 0.8, 0.26 + k * 0.37, z);
+  solid(x, z, 1.6, 0.72, 1.12, 1);
+}
+function scooter(x, z, c) {
+  S.cyl(0.24, 0.24, 0.12, "#17151c", x - 0.62, 0.24, z, PI / 2).cyl(0.24, 0.24, 0.12, "#17151c", x + 0.62, 0.24, z, PI / 2).box(0.8, 0.4, 0.32, c, x + 0.38, 0.62, z).box(0.7, 0.12, 0.34, "#1d1a22", x + 0.38, 0.87, z).box(0.5, 0.1, 0.3, c, x - 0.2, 0.36, z).box(0.12, 0.75, 0.36, c, x - 0.5, 0.7, z, 0, 0, -0.2).box(0.06, 0.06, 0.7, "#22202a", x - 0.42, 1.1, z).box(0.36, 0.3, 0.4, "#e8e2d2", x + 0.75, 1.02, z);
+  solid(x, z, 1.7, 0.5, 1.1, 1);
+}
+function cooler(x, z) {
+  S.box(1.5, 0.95, 0.8, "#e8edf0", x, 0.5, z).box(1.54, 0.1, 0.84, "#2f79c9", x, 1, z).box(1.2, 0.3, 0.02, "#d33a2c", x, 0.55, z + 0.41);
+  solid(x, z, 1.5, 0.8, 1.06, 1);
+}
+scooter(-2.6, 7.6, "#2a9d8f");
+crates(2.7, 6.6);
+table(-0.2, 4);
+cooler(-3.6, 1.4);
+crates(1.2, 0.2);
+scooter(3.6, -3, "#e76f51");
+table(-1.6, -3.6);
+cooler(0.6, -7);
+crates(-3.4, -8.6);
+scooter(3.2, -10.6, "#f4d35e");
+crates(-0.6, -13);
+table(3, -15);
+cooler(-3.6, -15.6);
+for (const [x, z] of [[4.6, 8.3], [-4.9, 4.6], [3.3, 1.8], [-1, -8.6], [4.9, -7], [-4.8, -12.2], [1.6, -14.6]]) putBreakable("gas", x, 0.28, z);
+S.box(13, 0.3, 3, "#8f8a86", 0, 0.15, -23).box(9, 0.5, 2.6, "#b8261c", 0, 4.4, -23.4);
+for (const x of [-4, -1.7, 1.7, 4]) S.cyl(0.26, 0.3, 4.2, "#c62a1e", x, 2.1, -22.6).cyl(0.36, 0.36, 0.3, "#d9a62e", x, 4, -22.6);
+for (let i = 0; i < 4; i++) S.box(11.4 - i * 1.5, 0.3, 3.6 - i * 0.7, i % 2 ? "#d98a1f" : "#e0541f", 0, 4.9 + i * 0.32, -23.4);
+for (const s of [-1, 1]) S.box(2.2, 0.22, 3.4, "#e0a02a", s * 6, 5.15, -23.4, 0, 0, s * 0.4).cyl(0.06, 0.16, 1, "#2f9e7a", s * 3.2, 6.5, -23.4, 0, 0, -s * 0.5);
+L.box(3, 3.2, 0.1, "#ffcf6b", 0, 1.9, -24.2);
+sign("慈聖宮", "#7a120c", "#ffd34d", 2.8, 0.8, 0, 4.45, -22.05, 0);
+solids.push({ x0: -9, x1: 9, y0: 0, y1: 6, z0: -26, z1: -21.7 });
+sign("夜市", "#d81b60", "#ffffff", 0.8, 2.6, -5.6, 5, -10, 0.4);
+sign("當鋪", "#f57f17", "#3e0a0a", 0.8, 2.6, 5.6, 5.2, -4, -0.4);
+sign("卡拉OK", "#5e35b1", "#ffee58", 0.8, 2.8, -5.6, 5.2, 0, 0.4);
+S.box(4.6, 0.9, 0.6, "#b3302a", 0, 0.45, 13).box(4.8, 0.08, 0.75, "#f3dca6", 0, 0.93, 13);
+solid(0, 13, 4.6, 0.6, 0.97, 0);
+S.done();
+L.done(sc, true);
+var board = new T.Group();
+sc.add(board);
+board.position.set(0, 0, 9.4);
+new Bake().box(4.4, 2.5, 0.1, "#2a5fa8", 0, 1.75, -0.06).box(4.6, 0.14, 0.2, "#f3dca6", 0, 3, 0).box(4.6, 0.14, 0.2, "#f3dca6", 0, 0.5, 0).box(0.14, 3.1, 0.2, "#f3dca6", -2.25, 1.55, 0).box(0.14, 3.1, 0.2, "#f3dca6", 2.25, 1.55, 0).done(board);
+sign("百發百中 打破送大獎", "#f9a825", "#8a1010", 4.2, 0.6, 0, 3.4, 0.05, 0, board);
+var balloons = [];
+for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {
+  const x = (c - 2) * 0.78, y = 1.05 + r * 0.7, m = new T.Mesh(new T.SphereGeometry(0.24, 16, 12), new T.MeshLambertMaterial({ color: pick(["#ff4d5e", "#ffd23f", "#3ddc97", "#ff8fd0", "#ff9233"]), emissive: "#331111" }));
+  m.scale.y = 1.15;
+  m.position.set(x, y, 0.2);
+  board.add(m);
+  balloons.push({ x, y, z: 9.6, r: 0.27, m, on: true, c: m.material.color });
+}
+var N = 260;
+var parts = Array.from({ length: N }, () => ({ t: 0 }));
+var pm = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial(), N);
+var dummy = new T.Object3D();
+var col = new T.Color();
+var pi = 0;
+pm.frustumCulled = false;
+sc.add(pm);
+for (let i = 0; i < N; i++) pm.setColorAt(i, col);
+function burst(x, y, z, colors, n = 10, v2 = 3, s = 0.06, up = 1.5) {
+  for (let i = 0; i < n; i++) {
+    const k = pi++ % N;
+    parts[k] = { x, y, z, vx: rnd(-v2, v2), vy: rnd(0, v2) + up, vz: rnd(-v2, v2), s: s * rnd(0.5, 1.4), t: rnd(0.4, 0.9) };
+    pm.setColorAt(k, col.set(pick(colors)));
+  }
+  pm.instanceColor.needsUpdate = true;
+}
+var tracers = Array.from({ length: 24 }, () => {
+  const m = new T.Mesh(new T.BoxGeometry(0.018, 0.018, 1), new T.MeshBasicMaterial({ color: "#fff3a8", transparent: true }));
+  m.visible = false;
+  sc.add(m);
+  return m;
+});
+var ti = 0;
+function tracer(a, b) {
+  const m = tracers[ti++ % tracers.length];
+  m.position.lerpVectors(a, b, 0.5);
+  m.scale.z = a.distanceTo(b);
+  m.lookAt(b);
+  m.visible = true;
+  m.material.opacity = 0.85;
+}
+var balls = Array.from({ length: 4 }, () => {
+  const m = new T.Mesh(new T.SphereGeometry(1, 18, 12), new T.MeshBasicMaterial({ color: "#ffb347", transparent: true }));
+  m.visible = false;
+  sc.add(m);
+  return m;
+});
+var bi = 0;
+function fireball(x, y, z) {
+  const m = balls[bi++ % balls.length];
+  m.position.set(x, y, z);
+  m.scale.setScalar(0.4);
+  m.material.opacity = 0.95;
+  m.visible = true;
+  burst(x, y, z, ["#ffd24a", "#ff6a1f", "#fff2c0", "#5a4a55"], 34, 6, 0.13, 2);
+}
+function tickFx(dt) {
+  parts.forEach((p, i) => {
+    if (p.t > 0) {
+      p.t -= dt;
+      p.vy -= 11 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.z += p.vz * dt;
+      if (p.y < 0.03) {
+        p.y = 0.03;
+        p.vy *= -0.3;
+        p.vx *= 0.6;
+        p.vz *= 0.6;
+      }
+      dummy.position.set(p.x, p.y, p.z);
+      dummy.rotation.set(p.x * 9, p.y * 9, 0);
+      dummy.scale.setScalar(p.t > 0 ? p.s * min(1, p.t * 4) : 0);
+    } else dummy.scale.setScalar(0);
+    dummy.updateMatrix();
+    pm.setMatrixAt(i, dummy.matrix);
+  });
+  pm.instanceMatrix.needsUpdate = true;
+  for (const m of tracers) if (m.visible && (m.material.opacity -= dt * 9) <= 0) m.visible = false;
+  for (const m of balls) if (m.visible) {
+    m.scale.addScalar(dt * 9);
+    if ((m.material.opacity -= dt * 3) <= 0) m.visible = false;
+  }
+}
+
+// src/people.js
+import * as T2 from "three";
+var LOOK = {
+  kid: { top: "#e8573f", trim: "#ffe08a", pants: "#4a6aa8", hair: "#d9a441" },
+  run: { top: "#f2efe6", trim: "#c43b2e", pants: "#2f5fb3", hair: "#1c1820", tank: 1 },
+  auto: { top: "#7a1f7e", trim: "#ffd84a", pants: "#1f1c26", hair: "#b8372c" },
+  pot: { top: "#f4f1ea", trim: "#4a8fcb", pants: "#5a5560", hair: "#26222c", apron: 1 },
+  boss: { top: "#111016", trim: "#f0c23c", pants: "#e9e4d6", hair: "#17141b", big: 1, glasses: 1 }
+};
+var part = (parent, x, y, z) => {
+  const g = new T2.Group();
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+};
+function makeFoe(kind) {
+  const k = LOOK[kind], f = FOES[kind], w = k.big ? 1.25 : 1, skin = pick(["#e0a877", "#c98d5e", "#d89a6a"]), g = new T2.Group();
+  g.rotation.order = "YXZ";
+  sc.add(g);
+  const body = part(g, 0, 0.86, 0), torso = new Bake();
+  torso.cap(0.2 * w, 0.34, k.top, 0, 0.28, 0).box(0.42 * w, 0.1, 0.3 * w, "#2a2228", 0, 0.02, 0).box(0.05, 0.44, 0.03, k.trim, 0, 0.3, 0.2 * w).cyl(0.075, 0.09, 0.12, skin, 0, 0.6, 0).add(new T2.TorusGeometry(0.12 * w, 0.02, 6, 16), "#ffcf3a", 0, 0.5, 0.13 * w, -0.9);
+  if (k.apron) torso.box(0.34, 0.5, 0.02, "#2f6fb0", 0, 0.18, 0.215);
+  if (k.big) torso.sph(0.27, k.top, 0, 0.14, 0.1);
+  torso.done(body);
+  const head = part(body, 0, 0.78, 0), h = new Bake();
+  h.sph(0.17, skin, 0, 0, 0).add(new T2.SphereGeometry(0.18, 14, 8, 0, PI * 2, 0, PI * 0.5), k.hair, 0, 0.03, -0.02).box(0.2, 0.09, 0.13, k.hair, 0, 0.15, 0.09, -0.3).sph(0.03, skin, 0, -0.02, 0.17).sph(0.04, skin, -0.17, 0, 0).sph(0.04, skin, 0.17, 0, 0).box(0.1, 0.025, 0.02, "#a3222a", 0, -0.09, 0.155);
+  for (const s of [-1, 1]) {
+    if (k.glasses) h.box(0.12, 0.07, 0.03, "#09080c", s * 0.07, 0.03, 0.165);
+    else h.sph(0.034, "#fff", s * 0.065, 0.025, 0.143).sph(0.017, "#111", s * 0.065, 0.022, 0.172);
+    h.box(0.1, 0.025, 0.03, "#1a1418", s * 0.065, 0.085, 0.16, 0, 0, s * 0.35);
+  }
+  if (k.glasses) h.cyl(0.012, 0.012, 0.13, "#f4efe2", 0.06, -0.1, 0.2, PI / 2);
+  h.done(head);
+  const arms = [-1, 1].map((s) => {
+    const a = part(body, s * 0.27 * w, 0.5, 0), b2 = new Bake();
+    b2.sph(0.085 * w, k.tank ? skin : k.top, 0, 0, 0).cap(0.06 * w, 0.2, k.tank || k.big ? skin : k.top, 0, -0.15, 0).cap(0.05 * w, 0.2, skin, 0, -0.38, 0).box(0.13, 0.05, 0.13, "#2c5f7a", 0, -0.3, 0).sph(0.065, skin, 0, -0.54, 0);
+    b2.done(a);
+    return a;
+  });
+  const legs = [-1, 1].map((s) => {
+    const l = part(g, s * 0.11 * w, 0.86, 0);
+    new Bake().cap(0.085 * w, 0.28, k.pants, 0, -0.22, 0).cap(0.06, 0.22, skin, 0, -0.58, 0).box(0.13, 0.04, 0.29, "#f5f5f5", 0, -0.83, 0.05).box(0.14, 0.025, 0.3, "#2a6fd6", 0, -0.855, 0.05).box(0.13, 0.04, 0.05, "#2a6fd6", 0, -0.79, 0.1).done(l);
+    return l;
+  });
+  const gun2 = part(arms[1], 0, -0.58, 0), b = new Bake();
+  let shield = null;
+  if (f.melee) b.box(0.12, 0.32, 0.04, "#f5f5f5", 0, -0.12, 0).box(0.12, 0.32, 0.03, "#2a6fd6", 0, -0.12, -0.03);
+  else if (k.big) b.cyl(0.07, 0.07, 0.7, "#d6362a", 0, -0.2, 0).cyl(0.075, 0.075, 0.08, "#ffd34d", 0, -0.52, 0).box(0.05, 0.05, 0.16, "#222", 0, 0, 0.08);
+  else b.box(0.06, kind === "auto" ? 0.5 : 0.28, 0.08, "#2b2d36", 0, -0.12, 0).box(0.065, 0.05, 0.085, "#ff7a1a", 0, kind === "auto" ? -0.37 : -0.26, 0).box(0.05, 0.08, 0.17, "#2b2d36", 0, 0, 0.07);
+  b.done(gun2);
+  if (f.shield) {
+    shield = part(body, -0.02, 0.2, 0.48);
+    new Bake().cyl(0.4, 0.43, 0.06, "#c9d0d6", 0, 0, 0, PI / 2, 0, 0, 24).cyl(0.2, 0.22, 0.08, "#aab2ba", 0, 0, 0.02, PI / 2, 0, 0, 20).sph(0.055, "#222", 0, 0, 0.08).done(shield);
+  }
+  return { kind, f, g, body, head, arms, legs, gun: gun2, shield, scale: k.big ? 1.12 : 1 };
+}
+function pose(e) {
+  const c = e.crouch, sw = sin(e.walk) * e.moving;
+  e.g.position.set(e.x, 0, e.z);
+  e.g.scale.setScalar(e.scale);
+  e.g.rotation.set(-e.dead * PI / 2 - (e.flip || 0), e.ry, 0);
+  e.g.position.y = e.y + (e.dead ? 0.16 * e.dead : 0);
+  e.body.position.y = 0.86 - c * 0.5 + abs1(sin(e.walk)) * 0.04 * e.moving;
+  e.body.rotation.x = c * 0.25 + e.moving * 0.12 - e.flinch * 0.35 - (e.st === "stun" ? 0.4 : 0);
+  e.legs.forEach((l, i) => {
+    l.scale.y = 1 - c * 0.55;
+    l.position.y = 0.86 - c * 0.48;
+    l.rotation.x = (i ? sw : -sw) * 0.8;
+  });
+  const up = e.f.melee ? -2.6 + sin(e.walk * 2) * 0.5 : -PI / 2 * e.aim - 0.3 * (1 - e.aim);
+  e.arms[1].rotation.x = up - e.recoil * 0.4;
+  e.arms[0].rotation.x = e.shield ? -1.2 : e.f.melee ? sw : up * 0.85;
+  e.arms[0].rotation.z = e.shield ? 0.3 : e.f.melee ? 0 : 0.5 * e.aim;
+  if (e.dead) {
+    e.arms[0].rotation.set(0, 0, -1.7);
+    e.arms[1].rotation.set(0, 0, 1.7);
+  }
+}
+var abs1 = (v2) => v2 < 0 ? -v2 : v2;
+function hitSpheres(e) {
+  const d = e.crouch * 0.5, s = e.scale;
+  return [[e.x + sin(e.ry) * 0.05, (1.66 - d) * s, e.z, 0.2 * s, 1], [e.x, (1.24 - d) * s, e.z, 0.28 * s, 0], [e.x, (0.95 - d) * s, e.z, 0.25 * s, 0], [e.x, 0.42 * s, e.z, 0.22 * s, 0]];
+}
+
+// src/audio.js
+var ac;
+var out;
+var music = null;
+var muted = false;
+var noiseBuf;
+function unlock() {
+  if (ac) {
+    if (ac.state === "suspended") ac.resume();
+    return;
+  }
+  const C = window.AudioContext || window.webkitAudioContext;
+  if (!C) return;
+  ac = new C();
+  out = ac.createGain();
+  out.gain.value = muted ? 0 : 0.5;
+  const comp = ac.createDynamicsCompressor();
+  out.connect(comp);
+  comp.connect(ac.destination);
+  noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1;
+}
+function toggleMute() {
+  muted = !muted;
+  if (out) out.gain.value = muted ? 0 : 0.5;
+  return muted;
+}
+function env(v2, dur, at) {
+  const g = ac.createGain();
+  g.gain.setValueAtTime(v2, at);
+  g.gain.exponentialRampToValueAtTime(8e-4, at + dur);
+  g.connect(out);
+  return g;
+}
+function tone(f, f2, dur, v2, type = "square", at = ac?.currentTime) {
+  if (!ac) return;
+  const o = ac.createOscillator();
+  o.type = type;
+  o.frequency.setValueAtTime(f, at);
+  o.frequency.exponentialRampToValueAtTime(f2, at + dur);
+  o.connect(env(v2, dur, at));
+  o.start(at);
+  o.stop(at + dur);
+}
+function hiss(freq, dur, v2, type = "bandpass", at = ac?.currentTime) {
+  if (!ac) return;
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter();
+  s.buffer = noiseBuf;
+  f.type = type;
+  f.frequency.value = freq;
+  s.connect(f);
+  f.connect(env(v2, dur, at));
+  s.start(at, random() * 0.5);
+  s.stop(at + dur);
+}
+var sfx = {
+  pistol() {
+    hiss(1900, 0.09, 0.7);
+    tone(420, 90, 0.08, 0.3);
+  },
+  smg() {
+    hiss(2600, 0.06, 0.5);
+    tone(520, 160, 0.05, 0.2);
+  },
+  shotgun() {
+    hiss(700, 0.28, 1.1, "lowpass");
+    tone(170, 45, 0.2, 0.6);
+  },
+  rocket() {
+    hiss(3200, 0.5, 0.5);
+    tone(500, 2200, 0.5, 0.12, "sawtooth");
+  },
+  foe() {
+    hiss(1300, 0.07, 0.22);
+    tone(300, 90, 0.06, 0.1);
+  },
+  hit() {
+    tone(900, 700, 0.05, 0.22, "triangle");
+  },
+  head() {
+    tone(1500, 1250, 0.12, 0.3, "triangle");
+    tone(2250, 2e3, 0.1, 0.14, "sine");
+  },
+  clank() {
+    tone(1900, 1700, 0.2, 0.22, "triangle");
+    tone(2870, 2600, 0.14, 0.12, "square");
+  },
+  pop() {
+    hiss(2400, 0.06, 0.8);
+    tone(700, 160, 0.06, 0.3, "sine");
+  },
+  glass() {
+    hiss(5200, 0.22, 0.4, "highpass");
+    tone(3100, 2500, 0.12, 0.1, "triangle");
+  },
+  splat() {
+    hiss(500, 0.16, 0.7, "lowpass");
+  },
+  hurt() {
+    tone(170, 70, 0.18, 0.5, "sawtooth");
+  },
+  boom() {
+    hiss(260, 0.9, 1.6, "lowpass");
+    tone(110, 28, 0.7, 0.9, "sine");
+  },
+  slap() {
+    hiss(1500, 0.1, 1);
+    tone(240, 100, 0.08, 0.4);
+  },
+  roll() {
+    hiss(900, 0.25, 0.4);
+  },
+  thud() {
+    hiss(320, 0.2, 1, "lowpass");
+    tone(120, 40, 0.22, 0.7, "sine");
+  },
+  last() {
+    tone(190, 32, 1.3, 0.8, "sine");
+    hiss(420, 1.1, 0.4, "lowpass");
+  },
+  click() {
+    tone(1100, 900, 0.03, 0.12);
+  },
+  reload() {
+    if (!ac) return;
+    const t = ac.currentTime;
+    hiss(1700, 0.05, 0.35, "bandpass", t);
+    hiss(2300, 0.05, 0.45, "bandpass", t + 0.18);
+  },
+  get() {
+    if (!ac) return;
+    [660, 880, 1320].forEach((f, i) => tone(f, f, 0.14, 0.18, "triangle", ac.currentTime + i * 0.07));
+  },
+  gong() {
+    [98, 147, 233, 311].forEach((f) => tone(f, f * 0.97, 1.8, 0.22, "sine"));
+    hiss(900, 0.5, 0.18);
+  }
+};
+var LEAD = [9, 0, 12, 9, 7, 0, 4, 7, 9, 0, 14, 12, 9, 7, 4, 0, 2, 0, 4, 7, 9, 0, 7, 4, 2, 4, 0, 2, 0, 0, 0, 0];
+var BASS = [0, 0, -3, -3, -5, -5, 2, 2];
+function startMusic(bpm = 146) {
+  stopMusic();
+  if (!ac) return;
+  let step2 = 0, next = ac.currentTime + 0.05;
+  const six = 60 / bpm / 2, hz = (n) => 220 * 2 ** (n / 12);
+  music = setInterval(() => {
+    if (next < ac.currentTime - 0.5) next = ac.currentTime + 0.05;
+    while (next < ac.currentTime + 0.15) {
+      const s = step2 % 32, bass = BASS[s >> 2];
+      if (s % 2 === 0) tone(140, 42, 0.16, 0.42, "sine", next);
+      else tone(hz(bass - 12), hz(bass - 12), 0.1, 0.16, "sawtooth", next);
+      if (s % 4 === 2) hiss(1800, 0.1, 0.22, "bandpass", next);
+      if (s % 8 > 5) hiss(6500, 0.05, 0.12, "highpass", next);
+      if (s === 0) hiss(4200, 0.5, 0.1, "bandpass", next);
+      if (LEAD[s] && (step2 >> 5) % 2) tone(hz(LEAD[s] + 12), hz(LEAD[s] + 12) * 1.01, 0.15, 0.055, "sawtooth", next);
+      step2++;
+      next += six;
+    }
+  }, 50);
+}
+function stopMusic() {
+  clearInterval(music);
+  music = null;
+}
+
+// src/ui.js
+import { Vector3 as Vector32 } from "three";
+var $ = (id) => document.getElementById(id);
+var show = (id, on = true) => $(id).classList.toggle("hide", !on);
+var touch = matchMedia("(pointer:coarse)").matches;
+document.body.classList.add(touch ? "touch" : "mouse");
+var inp = { mx: 0, mz: 0, dx: 0, dy: 0, fire: false, tap: false, edge: 0, locked: false };
+var keys = {};
+var cv2 = $("cv");
+var ptr = /* @__PURE__ */ new Map();
+function lock() {
+  if (!touch) try {
+    cv2.requestPointerLock()?.catch?.(() => {
+    });
+  } catch {
+  }
+}
+var look = (x, y, k) => {
+  inp.dx += x * k;
+  inp.dy += y * k;
+};
+function release(id) {
+  const p = ptr.get(id);
+  if (!p) return;
+  ptr.delete(id);
+  if (p.role === "move") {
+    inp.mx = inp.mz = 0;
+    show("joy", false);
+  }
+  if (p.role === "fire") {
+    inp.fire = false;
+    $("fire").classList.remove("on");
+  }
+}
+cv2.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "mouse") {
+    if (e.button === 0) {
+      if (talk.next) {
+        if (inp.locked) talk.next();
+        return;
+      }
+      if (!inp.locked) lock();
+      inp.fire = inp.tap = true;
+    }
+    return;
+  }
+  const role = e.clientX < innerWidth * 0.42 && ![...ptr.values()].some((p) => p.role === "move") ? "move" : "look";
+  ptr.set(e.pointerId, { role, x: e.clientX, y: e.clientY, ox: e.clientX, oy: e.clientY });
+  if (role === "move") {
+    show("joy");
+    $("joy").style.left = e.clientX + "px";
+    $("joy").style.top = e.clientY + "px";
+    $("joy").firstChild.style.transform = "";
+  }
+});
+$("fire").addEventListener("pointerdown", (e) => {
+  inp.fire = inp.tap = true;
+  $("fire").classList.add("on");
+  ptr.set(e.pointerId, { role: "fire", x: e.clientX, y: e.clientY });
+});
+addEventListener("pointermove", (e) => {
+  if (e.pointerType === "mouse") {
+    look(e.movementX, e.movementY, 23e-4);
+    const u = e.clientX / innerWidth;
+    inp.edge = inp.locked ? 0 : u < 0.1 ? 1 : u > 0.9 ? -1 : 0;
+    return;
+  }
+  const p = ptr.get(e.pointerId);
+  if (!p) return;
+  if (p.role === "move") {
+    const dx = e.clientX - p.ox, dy = e.clientY - p.oy, d = hypot(dx, dy) || 1, k = min(1, d / 50);
+    inp.mx = dx / d * k;
+    inp.mz = dy / d * k;
+    $("joy").firstChild.style.transform = `translate(${dx / d * k * 50}px,${dy / d * k * 50}px)`;
+  } else look(e.clientX - p.x, e.clientY - p.y, 58e-4);
+  p.x = e.clientX;
+  p.y = e.clientY;
+});
+for (const n of ["pointerup", "pointercancel"]) addEventListener(n, (e) => {
+  if (e.pointerType === "mouse") inp.fire = false;
+  release(e.pointerId);
+});
+document.addEventListener("contextmenu", (e) => e.preventDefault());
+function axis() {
+  const v2 = (a, b) => keys[a] || keys[b] ? 1 : 0;
+  inp.mx = v2("KeyD", "ArrowRight") - v2("KeyA", "ArrowLeft");
+  inp.mz = v2("KeyS", "ArrowDown") - v2("KeyW", "ArrowUp");
+}
+addEventListener("keydown", (e) => {
+  if (/Arrow|Space/.test(e.code)) e.preventDefault();
+  keys[e.code] = true;
+  axis();
+});
+addEventListener("keyup", (e) => {
+  keys[e.code] = false;
+  axis();
+});
+function clearInput() {
+  for (const id of [...ptr.keys()]) release(id);
+  for (const k in keys) keys[k] = false;
+  inp.mx = inp.mz = inp.dx = inp.dy = 0;
+  inp.fire = inp.tap = false;
+}
+addEventListener("blur", clearInput);
+function big(t) {
+  const b = $("big");
+  b.textContent = t;
+  b.style.opacity = 1;
+  clearTimeout(big.t);
+  big.t = setTimeout(() => {
+    b.style.opacity = 0;
+  }, 1500);
+}
+function talk(lines, done) {
+  let i = -1;
+  const next = () => {
+    if (++i >= lines.length) {
+      show("talk", false);
+      $("talk").onclick = null;
+      talk.next = null;
+      return done();
+    }
+    $("talk").querySelector("b").textContent = lines[i][0];
+    $("talk").querySelector("span").textContent = lines[i][1];
+    lines[i][2]?.();
+  };
+  show("talk");
+  $("talk").onclick = next;
+  talk.next = next;
+  next();
+}
+addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !e.repeat) talk.next?.();
+});
+var pops = [];
+var v = new Vector32();
+function pop(txt, cls, dur, at) {
+  if (pops.length > 9) pops.shift().el.remove();
+  const el = document.createElement("div");
+  el.className = "pop " + cls;
+  el.textContent = txt;
+  el.style.visibility = "hidden";
+  $("pops").append(el);
+  const p = { el, t: dur, at, rise: cls === "" ? 40 : 0, dur };
+  pops.push(p);
+  return p;
+}
+function tickPops(dt) {
+  for (let i = pops.length; i--; ) {
+    const p = pops[i];
+    if ((p.t -= dt) <= 0) {
+      p.el.remove();
+      pops.splice(i, 1);
+      continue;
+    }
+    v.set(...p.at()).project(cam);
+    p.el.style.visibility = v.z < 1 ? "" : "hidden";
+    if (v.z < 1 && p.rise && (v.x < -1.1 || v.x > 1.1 || v.y > 1 || v.y < -1)) p.el.style.visibility = "hidden";
+    const w = p.el.offsetWidth / 2, x = clamp((v.x + 1) / 2 * innerWidth, w + 4, innerWidth - w - 4);
+    p.el.style.transform = `translate(${x - w}px,${(1 - v.y) / 2 * innerHeight - 30 - p.rise * (1 - p.t / p.dur)}px)`;
+  }
+}
+
+// src/stall.js
+// 氣球攤：正經玩可以領獎結束；打到不該打的才出事。每種意外的演出、台詞、第一波都不同
+// fall＝幾秒後板子倒（0 立刻；沒寫＝講完話老闆才踢倒）、talk＝幾秒後開始對話、zoom＝鏡頭往前幾公尺
+var EVENTS = {
+  boba: { name: "珍奶破洞", hint: "板子其實很薄。", fall: 0, talk: 1.5, zoom: 5, say: "你給我站住！", foes: ["kid", "kid", "kid"], win: "阿彪說珍奶不用賠了，其他的請照單付清。",
+    lines: [["老闆", "同學，你剛剛那幾發，好像穿過去了。"], ["阿彪", "……"], ["阿彪", "我的珍奶，破了一個洞。"], ["你", "大哥歹勢，這 BB 槍啦，我賠你一杯。"], ["阿彪", "我排了四十分鐘。"], ["阿彪", "來人，給他好看。"]] },
+  lantern: { name: "燈籠落頭", hint: "抬頭看看，燈籠掛得滿低的。", fall: 0.9, talk: 2.4, zoom: 5, dark: 1, say: "誰把燈關了！", foes: ["kid", "run", "kid"], win: "阿彪把燈籠拿下來了，說這個造型他要留著。",
+    lines: [["阿彪", "現在是誰把燈關了？"], ["老闆", "大哥……燈在你頭上。"], ["阿彪", "……"], ["阿彪", "拍照的都給我刪掉。"], ["阿彪", "還有那個拿槍的，留下來。"]] },
+  gas: { name: "瓦斯爆炸", hint: "攤子旁邊那幾個白色桶子，寫著嚴禁煙火。", fall: 1.3, talk: 2.8, zoom: 5, hp: 85, say: "賠我攤子！", foes: ["run", "run", "run", "run"], win: "阿彪洗了三次臉，決定算了。",
+    lines: [["老闆", "同學，那個不是氣球。"], ["阿彪", "咳。"], ["阿彪", "我只是來買鹽酥雞的。"], ["你", "大哥你臉上……有一點點黑。"], ["阿彪", "整條街的，拖鞋脫下來。"]] },
+  walk: { name: "路人中彈", hint: "有人走過去的時候，記得停火。", fall: 1.5, talk: 2.9, zoom: 2, say: "敢動我表弟！", foes: ["kid", "run", "run", "kid"], win: "表弟說他沒事，只是想躺一下。",
+    lines: [["老闆", "同學，那個是路人。"], ["你", "我不是故意的。"], ["你", "他自己走過來的。"], ["阿彪", "那是我表弟。"], ["阿彪", "他今天第一天上班。"], ["阿彪", "兄弟們，送客。"]] },
+  owner: { name: "老闆中彈", hint: "老闆站得離靶有點近。", talk: 1.2, zoom: 0, say: "廚房的，出來！", foes: ["pot", "kid", "pot"], win: "老闆收下醫藥費，還問你下禮拜來不來。",
+    lines: [["老闆", "……"], ["老闆", "我收你一百塊，你拿槍打我？"], ["你", "手滑。"], ["老闆", "好，我也手滑一下。"]] },
+  perfect: { name: "百發百中", hint: "招牌都寫百發百中了，真的做到會怎樣？", talk: 0.9, zoom: 0, say: "他是職業的！", foes: ["kid", "auto", "kid"], win: "老闆把招牌拆下來送你，請你不要再來了。",
+    lines: [["老闆", "八發，八顆。"], ["老闆", "我擺攤二十年，槍管是歪的，沒有人能八發八中。"], ["你", "……所以你承認槍管是歪的？"], ["老闆", "你知道太多了。"]] }
+};
+// 匿名遊玩統計，只有公開版會載入 umami
+var track = (n, d) => {
+  try {
+    window.umami?.track(n, d);
+  } catch {
+  }
+};
+var SOOT = new T.MeshLambertMaterial({ color: "#2b2628" });
+var HOLES = Array.from({ length: 4 }, () => {
+  const m = new T.Mesh(new T.CircleGeometry(0.035, 10), new T.MeshBasicMaterial({ color: "#05070c" }));
+  board.add(m);
+  return m;
+});
+var MISS = ["板子後面好像有人……", "板子後面：「喂。」", "板子後面：「再一發你試試看。」"];
+var cast = { owner: null, walker: null, extra: [] };
+var seen = [];
+try {
+  seen = JSON.parse(localStorage.gb_seen || "[]").filter((k) => EVENTS[k]);
+} catch {
+}
+function person(kind, x, z, ry = 0) {
+  const e = Object.assign(makeFoe(kind), FRESH(), { x, z, ry, st: "" });
+  e.gun.children[0].visible = false;
+  if (e.shield) {
+    e.shield.visible = false;
+    e.shield = null;
+  }
+  pose(e);
+  return e;
+}
+function clearCast() {
+  for (const e of [cast.owner, cast.walker, ...cast.extra]) if (e) sc.remove(e.g);
+  cast = { owner: null, walker: null, extra: [] };
+}
+function setStall() {
+  clearCast();
+  for (const h of HOLES) h.visible = false;
+  cast.owner = person("pot", 2.75, 10.4, -0.6);
+  G.ev = null;
+  G.holes = 0;
+  G.walkIn = 4;
+}
+function giveCup(e) {
+  e.cup = new Bake().cyl(0.1, 0.075, 0.26, "#c99a6b", 0, -0.12, 0).cyl(0.1, 0.1, 0.03, "#fff", 0, -0.26, 0).done(e.gun);
+}
+function tickStall(dt) {
+  const w = cast.walker, o = cast.owner;
+  o.flinch = max(0, o.flinch - dt * 4);
+  pose(o);
+  if (!w) {
+    if ((G.walkIn -= dt) > 0) return;
+    const s = pick([-1, 1]);
+    cast.walker = Object.assign(person(pick(["kid", "run"]), s * 5.4, 11, -s * PI / 2), { s, aim: 0.6, moving: 0.7 });
+    giveCup(cast.walker);
+    say(cast.walker, pick(["借過借過", "歹勢喔，過一下", "哇，有人在射氣球"]));
+    return;
+  }
+  w.x -= w.s * 1.7 * dt;
+  w.walk += dt * 6;
+  pose(w);
+  if (w.x * w.s < -5.4) {
+    sc.remove(w.g);
+    cast.walker = null;
+    G.walkIn = rnd(4, 7);
+  }
+}
+// 每一發的結果：回傳前就決定出事、領獎或繼續
+function judgeStall(h, x, y) {
+  if (h.k === "cast") return startEvent(h.ref === cast.owner ? "owner" : "walk", [h.ref.x, 1.3, h.ref.z], h.ref);
+  if (h.k === "thing" && h.ref.kind === "lantern") return startEvent("lantern", [h.ref.x, 2.6, h.ref.z]);
+  if (h.k === "thing" && h.ref.boom) return startEvent("gas", [h.ref.x, 1, h.ref.z]);
+  if (h.k === "thing") say(cast.owner, pick(["那個不是獎品啦！", "那攤要賠的喔！", "氣球在前面！"]));
+  if (h.k === "board") {
+    const m = HOLES[G.holes];
+    m.position.set(x, y, 0.002);
+    m.visible = true;
+    if (++G.holes >= HOLES.length) return startEvent("boba", [0, 1.55, 7]);
+    pop(MISS[G.holes - 1], "say", 2, () => [0, 2.95, 9.4]);
+  }
+  const n = balloons.filter((b) => !b.on).length;
+  $("left").textContent = `打破 ${n} / 8　剩 ${20 - G.shots} 發`;
+  if (n >= 8 && G.shots === 8) startEvent("perfect", [2.75, 1.5, 10.4]);
+  else if (n >= 8 || G.shots >= 20) finishStall(n);
+}
+function startEvent(ev, look3, who) {
+  track("gun_event", { ev, shots: G.shots });
+  G.mode = "cut";
+  Object.assign(G, { ev, et: 0, fall: 0, look: look3, slow: 0.45, talked: false });
+  if (!seen.includes(ev)) seen.push(ev);
+  try {
+    localStorage.gb_seen = JSON.stringify(seen);
+  } catch {
+  }
+  clearInput();
+  show("hud", false);
+  sfx.clank();
+  if (who) {
+    who.flinch = 1;
+    burst(who.x, 1.4, who.z, ["#fff", "#ffe08a"], 10, 2, 0.05);
+    if (ev === "walk") {
+      who.dead = 0.01;
+      who.fly = true;
+      shove(who, P.x, P.z, 2.5, 4.5);
+      burst(who.x, 1.2, who.z, ["#c99a6b", "#2a1a12"], 24, 2.5, 0.05);
+      say(who, "我的全糖……");
+      sfx.thud();
+    } else say(who, "噢！！");
+  }
+  if (ev === "gas") {
+    for (const c of chains) c.hit = true;
+    for (const [i, dx] of [[0, -0.9], [1, 0.3]]) {
+      const e = person(i ? "run" : "kid", clamp(look3[0] + dx, -5, 5), look3[2] - 0.8);
+      e.dead = 0.01;
+      e.fly = true;
+      cast.extra.push(e);
+      shove(e, look3[0], look3[2], 3.5, 7);
+    }
+  }
+}
+function bringBoss() {
+  actor = person("boss", 0, 7);
+  actor.aim = 0.75;
+  giveCup(actor);
+  if (G.ev === "gas") actor.g.traverse((o) => {
+    if (o.isMesh) o.material = SOOT;
+  });
+  if (G.ev === "lantern") {
+    const m = protoGeo.lantern.clone();
+    m.visible = true;
+    m.position.set(0, 0.06, 0);
+    m.rotation.set(0, 0, 0.12);
+    actor.head.add(m);
+  }
+}
+function tickEvent(dt) {
+  const E = EVENTS[G.ev], t0 = G.et, late = E.fall === undefined;
+  G.et += dt;
+  const at = (t) => t0 <= t && G.et > t;
+  if (!late && at(E.fall)) {
+    bringBoss();
+    G.fall = 0.01;
+  }
+  if (G.fall > 0 && G.fall < 1) {
+    G.fall = min(1, G.fall + dt * (0.4 + G.fall * 3));
+    board.rotation.x = -PI / 2 * G.fall;
+    board.position.y = 0.08 * G.fall;
+    if (G.fall === 1) {
+      sfx.boom();
+      G.shake = 0.4;
+      burst(0, 0.2, 7.6, ["#cbb89a", "#fff"], 30, 3, 0.08);
+      if (late) return beginFight();
+    }
+  }
+  if (!G.talked && at(E.talk)) {
+    G.talked = true;
+    talk(E.lines, () => {
+      sfx.gong();
+      if (late) G.fall = 0.01;
+      else beginFight();
+    });
+  }
+  const [lx, ly, lz] = G.fall > 0 ? [0, 1.55, 7] : G.look, cz = P.z - E.zoom * G.fall, k = min(1, dt * 5);
+  P.yaw += wrap(atan2(P.x - lx, cz - lz) - P.yaw) * k;
+  P.pitch += (atan2(ly - P.eye, hypot(lx - P.x, lz - cz)) - P.pitch) * k;
+  for (const e of [cast.owner, cast.walker, ...cast.extra]) if (e) {
+    if (e.dead) tickFoe(e, dt);
+    else {
+      e.flinch = max(0, e.flinch - dt * 2);
+      e.moving = 0;
+      pose(e);
+    }
+  }
+  if (actor) {
+    actor.g.visible = G.fall > 0.12;
+    pose(actor);
+    const c = actor.cup.getWorldPosition(new T.Vector3());
+    if (G.ev === "boba") burst(c.x, c.y, c.z, ["#c99a6b"], 1, 0.25, 0.035, 0.2);
+    if (G.ev === "gas" && random() < 0.2) burst(0, 1.95, 7, ["#5a5458"], 1, 0.2, 0.09, 0.8);
+  }
+}
+function beginFight() {
+  if (actor) sc.remove(actor.g);
+  actor = null;
+  clearCast();
+  board.visible = false;
+  Object.assign(P, { yaw: 0, pitch: 0, hp: EVENTS[G.ev].hp ?? 100 });
+  startWave(0, true);
+}
+var setDark = (on) => {
+  ren.toneMappingExposure = on ? 0.36 : 1.25;
+};
+var row = (a, b, c = "") => `<tr class="${c}"><td>${a}</td><td>${b}</td></tr>`;
+var billRows = () => Object.entries(G.bill).map(([k, b]) => row(`${k} × ${b.n}`, `-$${b.n * b.price}`)).join("");
+var seenRow = () => row(`夜市意外 ${seen.length}／${Object.keys(EVENTS).length}`, seen.map((k) => EVENTS[k].name).join("<br>") || "還沒遇到");
+function finishStall(n) {
+  G.mode = "end";
+  clearInput();
+  document.exitPointerLock?.();
+  track("gun_end", { why: n >= 8 ? "prize" : "empty", wave: 0, shots: G.shots });
+  const win = n >= 8, left = Object.keys(EVENTS).filter((k) => !seen.includes(k));
+  if (win) sfx.get();
+  else sfx.gong();
+  $("paper").innerHTML = `<h2>${win ? "大獎帶回家" : "槓龜"}</h2><p>${win ? "獎品是一隻比你還高的布偶熊，機車載不回去。" : "老闆送你一包面紙，叫你不要難過。"}${left.length ? `<br>老闆小聲說：${EVENTS[pick(left)].hint}` : "<br>老闆說：這條街你還有什麼沒打過？"}</p><table>${row("打破氣球", `${n} 顆`)}${row("用了幾發", `${G.shots} 發`)}${billRows()}${seenRow()}</table><button class="go" id="restart">再射一場</button>`;
+  showEnd(900);
+}
+function showEnd(ms) {
+  setTimeout(() => {
+    if (G.mode !== "end") return;
+    show("hud", false);
+    show("end");
+  }, ms);
+  $("restart").onclick = () => {
+    newGame();
+    lock();
+  };
+}
+
+// src/main.js
+import * as T3 from "three";
+var V = (x, y, z) => new T3.Vector3(x, y, z);
+var P = { x: 0, z: 14.4, yaw: 0, pitch: 0, eye: 1.55, duck: false, hp: 100, bob: 0, roll: 0, rollCd: 0, safe: 0, rx: 0, rz: 0, side: 0, slap: 0, slapCd: 0 };
+var G = { mode: "title", wave: 0, queue: [], wait: 0, spawn: 0, tip: 0, bill: {}, shots: 0, hits: 0, heads: 0, ko: 0, time: 0, shake: 0, slow: 0, stop: 0, zoom: 0, paid: 0, hint: 0, combo: 0, comboT: 0, auto: touch };
+var chains = [];
+var calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+var foes = [];
+var shots = [];
+var picks = [];
+var gun = { id: "pistol", own: {}, cool: 0, load: 0, kick: 0 };
+var actor = null;
+var hand = new T3.Group();
+hand.scale.setScalar(0.82);
+cam.add(hand);
+var guns3d = {};
+var loot = {};
+{
+  const skin = "#d89a6a", defs = {
+    pistol: (b) => b.box(0.05, 0.07, 0.3, "#5d6784", 0, 0, -0.1).box(0.052, 0.072, 0.04, "#ff7a1a", 0, 0, -0.26).box(0.046, 0.15, 0.07, "#454c63", 0, -0.1, 0.03, 0.25),
+    smg: (b) => b.box(0.06, 0.09, 0.42, "#3b2f63", 0, 0, -0.14).box(0.05, 0.2, 0.06, "#ffd23f", 0, -0.13, -0.16).box(0.03, 0.03, 0.14, "#ff7a1a", 0, 0.01, -0.41).box(0.046, 0.14, 0.07, "#454c63", 0, -0.1, 0.04, 0.25),
+    shotgun: (b) => b.cyl(0.034, 0.034, 0.62, "#8d949c", 0, 0.02, -0.26, PI / 2).box(0.07, 0.07, 0.2, "#b5432a", 0, -0.03, -0.3).box(0.075, 0.1, 0.24, "#f0a53a", 0, 0, 0.02).box(0.05, 0.14, 0.07, "#454c63", 0, -0.1, 0.06, 0.25),
+    rocket: (b) => b.cyl(0.085, 0.085, 0.75, "#d3202f", 0, 0.03, -0.2, PI / 2).cyl(0.092, 0.092, 0.05, "#ffd23f", 0, 0.03, -0.56, PI / 2).cyl(0.092, 0.092, 0.05, "#ffd23f", 0, 0.03, 0.1, PI / 2).box(0.05, 0.15, 0.06, "#454c63", 0, -0.12, 0, 0.2)
+  };
+  for (const id in defs) {
+    loot[id] = defs[id](new Bake()).done();
+    sc.remove(loot[id]);
+    const b = defs[id](new Bake());
+    b.sph(0.05, skin, 5e-3, -0.1, 0.04).cap(0.045, 0.3, skin, 0.04, -0.17, 0.24, 1.15);
+    if (id !== "pistol") b.sph(0.048, skin, -0.01, -0.08, -0.27).cap(0.042, 0.34, skin, -0.14, -0.2, -0.1, 0.9, 0.5);
+    guns3d[id] = b.done(hand);
+  }
+}
+var flash = new T3.Mesh(new T3.IcosahedronGeometry(0.09, 0), new T3.MeshBasicMaterial({ color: "#ffe9a0" }));
+hand.add(flash);
+flash.position.set(0, 0.02, -0.5);
+flash.visible = false;
+var slipper = new T3.Group();
+cam.add(slipper);
+new Bake().box(0.13, 0.03, 0.34, "#f5f5f5", 0, 0, -0.2).box(0.135, 0.02, 0.345, "#2a6fd6", 0, -0.02, -0.2).box(0.14, 0.05, 0.05, "#2a6fd6", 0, 0.03, -0.24).sph(0.055, "#d89a6a", 0, 0, 0).cap(0.045, 0.34, "#d89a6a", 0, -0.08, 0.2, 1.2).done(slipper);
+slipper.visible = false;
+function equip(id) {
+  if (!gun.own[id] || gun.id === id && gun.load <= 0) return;
+  gun.id = id;
+  gun.load = 0;
+  gun.cool = 0.2;
+  sfx.click();
+  drawGuns();
+}
+function drawGuns() {
+  $("guns").innerHTML = Object.keys(gun.own).length > 1 ? Object.keys(gun.own).map((id) => `<button data-g="${id}" class="${id === gun.id ? "on" : ""}">${GUNS[id].name.slice(0, 2)}</button>`).join("") : "";
+}
+$("guns").addEventListener("pointerdown", (e) => {
+  if (e.target.dataset.g) equip(e.target.dataset.g);
+});
+function reload() {
+  const g = GUNS[gun.id], o = gun.own[gun.id];
+  if (gun.load > 0 || o.mag >= g.mag || !o.rest) return;
+  gun.load = g.reload;
+  sfx.reload();
+}
+var addBill = (name, price) => {
+  const b = G.bill[name] ??= { n: 0, price };
+  b.n++;
+};
+// 一次引爆算一串：炸到人由阿彪買單，沒炸到人才記自己的帳
+function settle(c) {
+  if (c.left > 0 || c.done) return;
+  c.done = true;
+  chains.splice(chains.indexOf(c), 1);
+  const sum = c.items.reduce((s, b) => s + b.price, 0), at = () => [c.x, c.y + 0.9, c.z];
+  if (c.hit || c.foe) {
+    G.paid += sum;
+    if (sum) pop(`阿彪買單 $${sum}`, "say", 1.6, at);
+    if (c.hit && c.n > 1) big(`連環爆 ×${c.n}`);
+  } else if (sum) {
+    for (const b of c.items) addBill(b.name, b.price);
+    pop(`沒炸到人 -$${sum}`, "", 1.4, at);
+  }
+}
+function tickChains(dt) {
+  for (const c of [...chains]) {
+    for (const q of [...c.fuse]) if ((q.t -= dt) <= 0) {
+      c.fuse.splice(c.fuse.indexOf(q), 1);
+      c.left--;
+      smash(q.b, c);
+    }
+    settle(c);
+  }
+}
+function smash(b, chain) {
+  if (!b.on) return;
+  b.on = false;
+  b.m.visible = false;
+  sfx[b.sfx]();
+  burst(b.x, b.y, b.z, b.c, 14, 2.6, 0.07);
+  if (b.boom) chain ??= newChain();
+  if (chain) chain.items.push(b);
+  else {
+    addBill(b.name, b.price);
+    pop(`-$${b.price}`, "", 0.9, () => [b.x, b.y + 0.3, b.z]);
+  }
+  if (b.boom) explode(b.x, b.y + 0.2, b.z, 6, 3, chain);
+}
+function newChain(foe = false) {
+  const c = { n: 0, left: 0, fuse: [], items: [], hit: false, foe, x: 0, y: 0, z: 0 };
+  chains.push(c);
+  return c;
+}
+function explode(x, y, z, dmg, r, chain, byFoe) {
+  Object.assign(chain, { x, y, z });
+  chain.n++;
+  sfx.boom();
+  fireball(x, y, z);
+  const pd = hypot(P.x - x, P.z - z);
+  G.shake = max(G.shake, 0.5 * max(0.2, 1 - pd / 14));
+  if (!byFoe) for (const e of foes) {
+    const d = hypot(e.x - x, e.z - z);
+    if (!e.dead && d < r + 0.4) {
+      chain.hit = true;
+      hurtFoe(e, dmg * (1 - d / (r + 1.2)) + 1, false, x, z, { push: 8, up: 5, mult: min(4, chain.n) });
+    }
+  }
+  for (const b of breakables) if (b.on && hypot(b.x - x, b.y - y, b.z - z) < r) {
+    if (b.boom) {
+      chain.left++;
+      chain.fuse.push({ b, t: 0.18 });
+    } else smash(b, chain);
+  }
+  if (pd < r) hurtMe((byFoe ? 26 : 16) * (1 - pd / (r + 0.6)) + 4, x, z);
+}
+function stagger(e, d, heavy) {
+  const boss = e.f.boss;
+  if (boss) e.poise += d;
+  if (e.guard > 0 && !(heavy && !boss) || boss && e.poise < STUN.bossNeed) return;
+  if (e.st !== "stun") e.back = e.st === "move" ? "move" : "hide";
+  e.st = "stun";
+  e.t = boss ? STUN.bossTime : STUN.time;
+  e.guard = e.t + (boss ? STUN.bossGuard : STUN.guard);
+  e.poise = 0;
+  e.ok = false;
+  if (e.warn) e.warn.t = 0;
+}
+function shove(e, fx, fz, push, up = 0) {
+  const a = atan2(e.x - fx, e.z - fz);
+  e.kx = sin(a) * push;
+  e.kz = cos(a) * push;
+  if (up) e.vy = up;
+}
+function hurtFoe(e, d, head, fx, fz, { push = 0, up = 0, mult = 1 } = {}) {
+  if (e.dead) return;
+  e.hp -= d;
+  e.flinch = 1;
+  e.g.updateMatrixWorld();
+  if (e.f.boss && !e.rage && e.hp < e.f.hp / 2) {
+    e.rage = true;
+    say(e, "很好，我開始生氣了。");
+    sfx.gong();
+    G.queue.push("run", "run", "auto");
+  }
+  if (e.hp > 0) {
+    stagger(e, d, push > 0);
+    if (push) shove(e, fx, fz, e.f.boss ? push * 0.3 : push * 0.6);
+    if (random() < 0.12) say(e, pick(["噢！", "打到臉了啦！", "會痛耶！", "你玩真的喔！"]));
+    return;
+  }
+  e.dead = 0.01;
+  G.ko++;
+  G.combo = G.comboT > 0 ? G.combo + 1 : 1;
+  G.comboT = 4;
+  const tip = (e.f.tip + (head ? 50 : 0)) * mult + (G.combo - 1) * 20;
+  G.tip += tip;
+  if (head) G.heads++;
+  pop((head ? "爆頭 " : "") + `+$${tip}` + (G.combo > 1 ? ` ${G.combo}連殺` : ""), "", 1.1, () => [e.x, 1.9, e.z]);
+  say(e, pick(["我不玩了…", "叫我阿嬤來…", "明天還要上班…", "我只是來吃宵夜的…", "好啦你贏啦…"]));
+  burst(e.x, 1, e.z, ["#fff", "#2a6fd6", "#ffd24a"], 12, 3, 0.07);
+  if (e.warn) e.warn.t = 0;
+  const final = !foes.some((f) => !f.dead) && !G.queue.length;
+  if (final) {
+    push = max(push, 8);
+    up = max(up, 4.5);
+    G.slow = 1.3;
+    sfx.last();
+  }
+  if (up) {
+    e.fly = true;
+    e.ry = atan2(fx - e.x, fz - e.z);
+    sfx.thud();
+  }
+  shove(e, fx, fz, push || 3, up);
+  if (e.f.boss || random() < 0.3) drop(P.hp < 60 || gun.id === "pistol" && random() < 0.5 ? "heal" : "ammo", e.x, e.z);
+}
+function hurtMe(d, x, z) {
+  if (G.mode !== "fight" || P.safe > 0) return;
+  P.hp -= d;
+  sfx.hurt();
+  G.shake = max(G.shake, 0.16);
+  $("hurt").style.opacity = 0.8;
+  $("dir").style.opacity = 1;
+  $("dir").style.transform = `rotate(${wrap(P.yaw - atan2(-(x - P.x), -(z - P.z)))}rad)`;
+  if (P.hp <= 0) {
+    P.hp = 0;
+    finish(false);
+  }
+}
+var say = (e, t) => pop(t, "say", 1.8, () => [e.x, e.dead ? 0.9 : (2.15 - e.crouch * 0.5) * e.scale, e.z]);
+var fwd = (yaw = P.yaw, p = P.pitch) => ({ x: -sin(yaw) * cos(p), y: sin(p), z: -cos(yaw) * cos(p) });
+var eyePos = () => ({ x: P.x, y: P.eye, z: P.z });
+var shieldPos = (e) => [e.x + sin(e.ry) * 0.5, 1.06, e.z + cos(e.ry) * 0.5, 0.42];
+function trace(o, d, pad = 0) {
+  let best = { t: 60, k: "none" };
+  const put = (t, k, ref, head) => {
+    if (t < best.t) best = { t, k, ref, head };
+  };
+  put(rayBoxes(o, d, solids), "wall");
+  if (d.y < 0) put(-o.y / d.y, "wall");
+  if (G.mode === "stall") {
+    for (const b of balloons) if (b.on) put(raySphere(o, d, b.x, b.y, b.z, b.r), "balloon", b);
+    for (const e of [cast.owner, cast.walker]) if (e) for (const [x, y, z, r] of hitSpheres(e)) put(raySphere(o, d, x, y, z, r), "cast", e);
+    put(rayBox(o, d, { x0: -2.3, x1: 2.3, y0: 0.5, y1: 3.7, z0: 9.2, z1: 9.4 }), "board");
+  }
+  for (const b of breakables) if (b.on) put(raySphere(o, d, b.x, b.y, b.z, b.r), "thing", b);
+  for (const e of foes) {
+    if (e.dead) continue;
+    if (e.shield && e.st !== "stun") put(raySphere(o, d, ...shieldPos(e)), "shield", e);
+    for (const [x, y, z, r, h] of hitSpheres(e)) put(raySphere(o, d, x, y, z, r + pad), "foe", e, h);
+  }
+  return best;
+}
+// 貼身就用拖鞋；手上是有子彈的噴子時例外，噴子近距離更強
+function slapTarget() {
+  if (G.mode !== "fight" || gun.id === "shotgun" && gun.own.shotgun.mag > 0 && gun.load <= 0) return null;
+  let best = null, near = SLAP.range;
+  for (const e of foes) if (!e.dead) {
+    const dx = e.x - P.x, dz = e.z - P.z, d = hypot(dx, dz);
+    if (d < near && abs(wrap(atan2(-dx, -dz) - P.yaw)) < 0.9 && rayBoxes(eyePos(), { x: dx / d, y: 0, z: dz / d }, solids) > d - 0.3) {
+      near = d;
+      best = e;
+    }
+  }
+  return best;
+}
+function slap(e) {
+  if (P.slapCd > 0) return;
+  P.slapCd = SLAP.rate;
+  P.slap = 0.26;
+  G.stop = 0.05;
+  G.shake = max(G.shake, 0.12);
+  sfx.slap();
+  pop("啪！", "", 0.5, () => [e.x, 1.6, e.z]);
+  burst(e.x, 1.5, e.z, ["#fff", "#2a6fd6"], 8, 2.5, 0.05);
+  hurtFoe(e, SLAP.dmg, false, P.x, P.z, { push: SLAP.push, up: 3 });
+}
+function roll() {
+  if (G.mode !== "fight" || P.rollCd > 0) return;
+  const m = hypot(inp.mx, inp.mz), mx = m > 0.2 ? inp.mx / m : 0, mz = m > 0.2 ? inp.mz / m : 1;
+  P.rx = mx * cos(P.yaw) + mz * sin(P.yaw);
+  P.rz = mz * cos(P.yaw) - mx * sin(P.yaw);
+  P.side = mx;
+  P.roll = ROLL.time;
+  P.safe = ROLL.safe;
+  P.rollCd = ROLL.cool;
+  sfx.roll();
+}
+function shoot() {
+  const near = slapTarget();
+  if (near) return slap(near);
+  const g = GUNS[gun.id], o = gun.own[gun.id];
+  if (gun.cool > 0 || gun.load > 0) return;
+  if (o.mag <= 0) {
+    if (o.rest) reload();
+    else {
+      sfx.click();
+      equip("pistol");
+    }
+    return;
+  }
+  o.mag--;
+  gun.cool = g.rate;
+  gun.kick = 1;
+  sfx[gun.id]();
+  flash.visible = true;
+  flash.rotation.z = random() * 6;
+  P.pitch = min(1.2, P.pitch + g.kick);
+  if (++G.shots === 1) track("gun_start");
+  const muz = V(0.16, -0.13, -0.7).applyMatrix4(cam.matrixWorld);
+  if (g.rocket) {
+    const f = fwd();
+    shots.push(ball(muz.x, muz.y, muz.z, f, 19, { rocket: 1, dmg: g.dmg }));
+    return;
+  }
+  let hit = false, head = false, stall = null;
+  for (let i = 0; i < (g.pellets || 1); i++) {
+    const s = g.spread * (P.duck ? 0.6 : 1), d = fwd(P.yaw + rnd(-s, s), P.pitch - g.kick + rnd(-s, s)), h = trace(eyePos(), d), x = P.x + d.x * h.t, y = P.eye + d.y * h.t, z = P.z + d.z * h.t;
+    if (i % 2 === 0) tracer(muz, V(x, y, z));
+    if (G.mode === "stall") stall = [h, x, y];
+    if (h.k === "foe") {
+      hit = true;
+      head ||= !!h.head;
+      burst(x, y, z, ["#fff", "#ffe08a"], 4, 1.5, 0.04);
+      const blow = g.pellets && h.t < 5;
+      if (blow) G.stop = 0.05;
+      hurtFoe(h.ref, g.dmg * (h.head ? 2.5 : 1), !!h.head, P.x, P.z, blow ? { push: 11, up: 4 } : {});
+    } else if (h.k === "shield") {
+      if (i < 1) {
+        sfx.clank();
+        pop("噹！", "", 0.5, () => [x, y, z]);
+      }
+      burst(x, y, z, ["#fff", "#ffd24a"], 4, 2, 0.04);
+      if (g.pellets && h.t < 5) {
+        stagger(h.ref, 0, true);
+        shove(h.ref, P.x, P.z, 5);
+      }
+      h.ref.block = (h.ref.block || 0) + 1;
+      if (h.ref.block % 6 === 5) say(h.ref, "鍋蓋擋得住啦！打頭…啊我說溜嘴");
+    } else if (h.k === "thing") {
+      hit = true;
+      smash(h.ref);
+    } else if (h.k === "balloon") {
+      hit = true;
+      h.ref.on = false;
+      h.ref.m.visible = false;
+      sfx.pop();
+      burst(x, y, z, ["#" + h.ref.c.getHexString(), "#fff"], 16, 2.5, 0.06);
+    } else if (h.k !== "none") burst(x, y, z, ["#cbb89a", "#887a70"], 3, 1.2, 0.035);
+  }
+  if (hit) {
+    G.hits++;
+    if (G.mode === "fight") sfx[head ? "head" : "hit"]();
+    $("mark").style.opacity = 1;
+    $("mark").style.color = head ? "#ff5252" : "#fff";
+  }
+  if (stall) judgeStall(...stall);
+}
+var BB = new T3.SphereGeometry(0.055, 8, 6);
+var RK = new T3.CylinderGeometry(0.05, 0.05, 0.4, 8);
+var mBB = new T3.MeshBasicMaterial({ color: "#ffe45c" });
+var mRK = new T3.MeshBasicMaterial({ color: "#ff5a3c" });
+function ball(x, y, z, d, sp, o) {
+  const m = new T3.Mesh(o.rocket ? RK : BB, o.rocket ? mRK : mBB);
+  m.position.set(x, y, z);
+  if (o.rocket) m.quaternion.setFromUnitVectors(V(0, 1, 0), V(d.x, d.y, d.z));
+  sc.add(m);
+  return { x, y, z, d, sp, m, t: 4, ...o };
+}
+function tickShots(dt) {
+  for (let i = shots.length; i--; ) {
+    const s = shots[i], step2 = s.sp * dt, o = { x: s.x, y: s.y, z: s.z };
+    let end = (s.t -= dt) <= 0;
+    let t = rayBoxes(o, s.d, solids);
+    if (s.d.y < 0) t = min(t, -s.y / s.d.y);
+    if (s.foe) {
+      const k = clamp(s.y, 0.3, P.eye), pt = raySphere(o, s.d, P.x, k, P.z, 0.3);
+      if (pt < step2 && pt < t && P.safe > 0) {
+        if (!s.miss) pop("閃過！", "", 0.6, () => [P.x - sin(P.yaw) * 2, 1.5, P.z - cos(P.yaw) * 2]);
+        s.miss = true;
+      } else if (pt < step2 && pt < t && !s.miss) {
+        end = true;
+        if (!s.rocket) hurtMe(s.dmg, s.ox, s.oz);
+      }
+    } else for (const e of foes) if (!e.dead) {
+      for (const [x, y, z, r] of hitSpheres(e)) if (raySphere(o, s.d, x, y, z, r + 0.12) < min(step2, t)) end = true;
+    }
+    if (t < step2) end = true;
+    const go = min(step2, t);
+    s.x += s.d.x * go;
+    s.y += s.d.y * go;
+    s.z += s.d.z * go;
+    s.m.position.set(s.x, s.y, s.z);
+    if (s.rocket) burst(s.x, s.y, s.z, ["#ffd24a", "#8a8088"], 1, 0.4, 0.05, 0);
+    if (end) {
+      sc.remove(s.m);
+      shots.splice(i, 1);
+      if (s.rocket) explode(s.x, max(0.2, s.y), s.z, s.dmg, 2.7, newChain(!!s.foe), s.foe);
+    }
+  }
+}
+function drop(kind, x, z) {
+  const b = new Bake(), p = { kind, x: clamp(x, -5.2, 5.2), z: clamp(z, -20, 12) };
+  pushOut(p, 0.5, solids);
+  if (kind === "heal") b.cyl(0.13, 0.1, 0.32, "#c99a6b", 0, 0.5, 0).cyl(0.135, 0.135, 0.04, "#fff", 0, 0.67, 0).cyl(0.018, 0.018, 0.3, "#ff4f8b", 0.03, 0.78, 0);
+  else if (kind === "ammo") b.box(0.36, 0.24, 0.24, "#2a7d6b", 0, 0.45, 0).box(0.37, 0.06, 0.25, "#ffd23f", 0, 0.45, 0);
+  p.m = b.g.length ? b.done() : loot[kind].clone();
+  if (!b.g.length) {
+    p.m.scale.setScalar(1.8);
+    sc.add(p.m);
+  }
+  picks.push(p);
+}
+function tickPicks(dt) {
+  for (let i = picks.length; i--; ) {
+    const p = picks[i], w = GUNS[p.kind];
+    p.m.rotation.y += dt * 2.5;
+    p.m.position.set(p.x, w ? 0.8 + sin(G.time * 3) * 0.08 : sin(G.time * 3) * 0.06, p.z);
+    if (hypot(p.x - P.x, p.z - P.z) > 1.1) continue;
+    if (p.kind === "heal" && P.hp >= 100) continue;
+    sfx.get();
+    let txt = "子彈補滿";
+    if (p.kind === "heal") {
+      P.hp = min(100, P.hp + 35);
+      txt = "珍奶 +35 體力";
+    } else if (w) {
+      gun.own[p.kind] = { mag: w.mag, rest: w.reserve };
+      txt = `撿到${w.name}`;
+      equip(p.kind);
+    } else for (const id in gun.own) gun.own[id].rest = min(GUNS[id].reserve, gun.own[id].rest + Math.ceil(GUNS[id].reserve / 2));
+    pop(txt, "", 1.2, () => [p.x, 1.1, p.z]);
+    sc.remove(p.m);
+    picks.splice(i, 1);
+  }
+}
+var FRESH = () => ({ ry: 0, crouch: 0, moving: 0, walk: random() * 6, aim: 0, recoil: 0, flinch: 0, dead: 0, st: "move", t: 0, left: 0, stuck: 0, side: 0, kx: 0, kz: 0, y: 0, vy: 0, guard: 0, poise: 0 });
+function spawn(kind, x, z) {
+  const e = Object.assign(makeFoe(kind), FRESH(), { x, z });
+  e.hp = e.f.hp;
+  foes.push(e);
+  relocate(e);
+  pose(e);
+  return e;
+}
+function relocate(e) {
+  const ok = covers.map((b) => coverSpot(b, P)).filter((s2) => abs(s2.x) < 5.5 && s2.z > ARENA.z0 && s2.z < 12 && hypot(s2.x - P.x, s2.z - P.z) > 4.5 && !foes.some((f) => f !== e && !f.dead && hypot((f.tx ?? 99) - s2.x, (f.tz ?? 99) - s2.z) < 1));
+  ok.sort((a, b) => hypot(a.x - e.x, a.z - e.z) + hypot(a.x - P.x, a.z - P.z) - hypot(b.x - e.x, b.z - e.z) - hypot(b.x - P.x, b.z - P.z));
+  const s = ok[min(ok.length - 1, random() * 3 | 0)] ?? { x: rnd(-4, 4), z: clamp(P.z - rnd(6, 10), -20, 10) };
+  e.tx = s.x;
+  e.tz = s.z;
+  e.st = "move";
+  e.t = 5;
+}
+var muzzle = (e) => ({ x: e.x + sin(e.ry) * 0.6, y: 1.32 * e.scale, z: e.z + cos(e.ry) * 0.6 });
+var toMe = (o) => {
+  const y = P.eye - 0.22, d = hypot(P.x - o.x, y - o.y, P.z - o.z);
+  return { x: (P.x - o.x) / d, y: (y - o.y) / d, z: (P.z - o.z) / d, d };
+};
+var sees = (e) => {
+  const o = { x: e.x, y: 1.4 * e.scale, z: e.z }, d = toMe(o);
+  return rayBoxes(o, d, solids) > d.d - 0.5;
+};
+function walkTo(e, x, z, dt, sp) {
+  const a = atan2(x - e.x, z - e.z) + (e.side ? e.side * 1.25 : 0), ox = e.x, oz = e.z;
+  e.x += sin(a) * sp * dt;
+  e.z += cos(a) * sp * dt;
+  for (const f of foes) if (f !== e && !f.dead) {
+    const d = hypot(f.x - e.x, f.z - e.z);
+    if (d < 0.7 && d > 0.01) {
+      e.x += (e.x - f.x) / d * dt * 2;
+      e.z += (e.z - f.z) / d * dt * 2;
+    }
+  }
+  {
+    const d = hypot(e.x - P.x, e.z - P.z) || 0.01, r = 0.85 * e.scale;
+    if (d < r) {
+      e.x += (e.x - P.x) / d * (r - d);
+      e.z += (e.z - P.z) / d * (r - d);
+    }
+  }
+  pushOut(e, 0.36, solids);
+  e.x = clamp(e.x, -5.8, 5.8);
+  e.moving = min(1, e.moving + dt * 6);
+  e.walk += dt * sp * 3.2;
+  e.ry += wrap(a - e.ry) * min(1, dt * 9);
+  if (hypot(e.x - ox, e.z - oz) < sp * dt * 0.35) e.stuck += dt;
+  if (e.stuck > 0.2) {
+    e.stuck = 0;
+    e.side = e.side ? -e.side : pick([-1, 1]);
+    e.sideT = 0.7;
+  }
+  if (e.side && (e.sideT -= dt) <= 0) e.side = 0;
+}
+function foeFire(e) {
+  const o = muzzle(e), d = toMe(o), s = 0.035 + d.d * 15e-4, sp = e.f.boss ? 15 : 13;
+  e.recoil = 1;
+  const rocket = e.f.boss && e.useRocket;
+  (rocket ? sfx.rocket : sfx.foe)();
+  const v2 = V(d.x + rnd(-s, s), d.y + rnd(-s, s) * 0.6, d.z + rnd(-s, s)).normalize();
+  shots.push(ball(o.x, o.y, o.z, v2, rocket ? 9.5 : sp, { foe: 1, dmg: rocket ? 0 : e.f.dmg, rocket, ox: e.x, oz: e.z }));
+}
+function tickFoe(e, dt) {
+  e.flinch = max(0, e.flinch - dt * 5);
+  e.recoil = max(0, e.recoil - dt * 9);
+  e.guard -= dt;
+  const drag = (e.y > 0 ? 0.985 : 0.9) ** (dt * 60);
+  if (e.kx || e.kz) {
+    e.x = clamp(e.x + (e.kx *= drag) * dt, -5.8, 5.8);
+    e.z = max(ARENA.z0, e.z + (e.kz *= drag) * dt);
+    if (hypot(e.kx, e.kz) < 0.05) e.kx = e.kz = 0;
+    pushOut(e, 0.3, e.dead && e.fly ? solids.filter((b) => b.y1 > 1.2) : solids);
+  }
+  if (e.vy || e.y > 0 && !e.down) {
+    const floor = e.dead && e.fly ? solids.reduce((h, b) => b.y1 < 1.2 && e.x > b.x0 && e.x < b.x1 && e.z > b.z0 && e.z < b.z1 ? max(h, b.y1) : h, 0) : 0;
+    e.y += (e.vy -= 11 * dt) * dt;
+    if (e.y <= floor && e.vy < 0) {
+      e.y = floor;
+      e.down = e.dead > 0;
+      e.vy = 0;
+      if (e.fly) burst(e.x, floor + 0.1, e.z, ["#cbb89a", "#887a70"], 8, 2, 0.06);
+    }
+  }
+  if (e.dead) {
+    e.dead = min(1, e.dead + dt * 3);
+    e.gone = (e.gone || 0) + dt;
+    if (e.fly) e.flip = min(PI * 2, (e.flip || 0) + dt * 9);
+    pose(e);
+    return e.gone < 4;
+  }
+  const dist = hypot(P.x - e.x, P.z - e.z), f = e.f, face = atan2(P.x - e.x, P.z - e.z), turn = () => {
+    e.ry += wrap(face - e.ry) * min(1, dt * 10);
+  };
+  let duck = 0, aim = 0;
+  const mv = e.moving;
+  e.t -= dt;
+  if (e.st === "stun") {
+    if (e.t <= 0) {
+      e.st = f.melee ? "move" : e.back;
+      e.t = e.st === "move" ? 5 : 0.25;
+      if (f.melee) e.t = 0.2;
+    }
+  } else if (f.melee) {
+    if (e.st === "hit") {
+      turn();
+      if (e.t <= 0) {
+        e.st = "move";
+        e.t = 0.5;
+        if (dist < 1.6) {
+          sfx.slap();
+          hurtMe(f.dmg, e.x, e.z);
+        }
+      }
+    } else if (dist > 1.15) walkTo(e, P.x, P.z, dt, f.speed);
+    else if (e.t <= 0) {
+      e.st = "hit";
+      e.t = 0.38;
+      e.warn = pop("!", "warn", 0.38, () => [e.x, 2, e.z]);
+    }
+  } else if (e.st === "move") {
+    const go = f.shield ? P : { x: e.tx, z: e.tz };
+    walkTo(e, go.x, go.z, dt, f.speed * (e.rage ? 1.35 : 1));
+    if (f.shield) {
+      turn();
+      aim = 1;
+    }
+    if (f.shield ? dist < 3.5 || e.t < 2.5 && sees(e) : hypot(e.tx - e.x, e.tz - e.z) < 0.4 || e.t <= 0) {
+      e.st = "hide";
+      e.t = rnd(0.2, 0.8);
+    }
+  } else if (e.st === "hide") {
+    turn();
+    duck = f.shield ? 0 : 1;
+    aim = f.shield ? 1 : 0;
+    if (e.t <= 0) {
+      e.st = "aim";
+      e.t = 0.62;
+    }
+  } else if (e.st === "aim") {
+    turn();
+    aim = 1;
+    if (e.t < 0.5 && !e.ok) {
+      if (!sees(e)) {
+        relocate(e);
+        pose(e);
+        return true;
+      }
+      e.ok = true;
+      e.useRocket = f.boss && random() < (e.rage ? 0.5 : 0.3);
+      e.warn = pop(e.useRocket ? "沖天炮！" : "!", "warn", 0.5, () => [e.x, 2.05 * e.scale, e.z]);
+    }
+    if (e.t <= 0) {
+      e.st = "fire";
+      e.left = e.useRocket ? 1 + (e.rage ? 1 : 0) : f.burst;
+      e.ok = false;
+    }
+  } else {
+    turn();
+    aim = 1;
+    if (e.t <= 0) {
+      foeFire(e);
+      e.t = e.useRocket ? 0.5 : f.gap;
+      if (--e.left <= 0) {
+        if (random() < 0.45) relocate(e);
+        else {
+          e.st = f.shield ? "move" : "hide";
+          e.t = rnd(...f.cool) * (e.rage ? 0.6 : 1);
+        }
+      }
+    }
+  }
+  if (e.moving === mv) e.moving = max(0, e.moving - dt * 7);
+  e.crouch += (duck - e.crouch) * min(1, dt * 9);
+  e.aim += (aim - e.aim) * min(1, dt * 10);
+  pose(e);
+  return true;
+}
+function setHud() {
+  show("hud");
+  drawGuns();
+  $("auto").classList.toggle("on", G.auto);
+}
+function clearAll() {
+  for (const e of foes) sc.remove(e.g);
+  for (const s of shots) sc.remove(s.m);
+  for (const p of picks) sc.remove(p.m);
+  foes.length = shots.length = picks.length = chains.length = 0;
+  G.slow = G.stop = G.combo = G.comboT = 0;
+  P.roll = P.safe = P.slap = P.slapCd = 0;
+  if (actor) {
+    sc.remove(actor.g);
+    actor = null;
+  }
+  clearCast();
+  setDark(false);
+  for (const p of pops) p.t = 0;
+}
+function newGame() {
+  clearAll();
+  resetBreakables();
+  for (const b of balloons) {
+    b.on = true;
+    b.m.visible = true;
+  }
+  board.visible = true;
+  board.rotation.x = 0;
+  board.position.y = 0;
+  Object.assign(P, { x: 0, z: 14.4, yaw: 0, pitch: 0.03, hp: 100, duck: false, eye: 1.55 });
+  Object.assign(G, { mode: "stall", wave: 0, tip: 0, bill: {}, paid: 0, shots: 0, hits: 0, heads: 0, ko: 0, time: 0 });
+  gun.own = { pistol: { mag: 12, rest: Infinity } };
+  gun.id = "pistol";
+  gun.load = 0;
+  show("title", false);
+  show("end", false);
+  show("life", false);
+  show("roll", false);
+  show("hint", false);
+  setHud();
+  setStall();
+  $("wave").textContent = "射氣球";
+  $("left").textContent = "打破 0 / 8　剩 20 發";
+  $("tip").textContent = "";
+  $("duck").classList.remove("on");
+  stopMusic();
+  clearInput();
+}
+function startWave(n, first) {
+  G.mode = "fight";
+  G.wave = n;
+  const E = n ? null : EVENTS[G.ev];
+  setDark(!!E?.dark);
+  G.queue = [...(E ?? WAVES[n]).foes];
+  G.spawn = 0;
+  G.wait = 0;
+  show("life");
+  show("roll");
+  P.rollCd = 0.4;
+  G.hint = n ? 0 : 9;
+  $("hint").textContent = (touch ? "按翻滾" : "空白鍵翻滾") + "可以閃子彈\n貼身開火會改用拖鞋打\n瓦斯桶炸到人，帳算阿彪的";
+  setHud();
+  $("wave").textContent = n === WAVES.length - 1 ? "最後一波" : `第 ${n + 1} 波`;
+  big(n === 1 && EVENTS[G.ev]?.dark ? "電來了！" : (E ?? WAVES[n]).say);
+  sfx.gong();
+  if (first) startMusic();
+  clearInput();
+  G.save = { stat: { tip: G.tip, paid: G.paid, shots: G.shots, hits: G.hits, heads: G.heads, ko: G.ko }, bill: JSON.stringify(G.bill), on: breakables.map((b) => b.on), own: JSON.parse(JSON.stringify(gun.own, (k, v2) => v2 === Infinity ? "inf" : v2)) };
+}
+function retryWave() {
+  track("gun_retry", { wave: G.wave + 1 });
+  clearAll();
+  show("end", false);
+  Object.assign(P, { x: 0, z: 14.4, yaw: 0, pitch: 0, hp: 100, duck: false });
+  $("duck").classList.remove("on");
+  Object.assign(G, G.save.stat);
+  G.bill = JSON.parse(G.save.bill);
+  breakables.forEach((b, i) => {
+    b.on = b.m.visible = G.save.on[i];
+  });
+  gun.own = G.save.own;
+  gun.own.pistol.rest = Infinity;
+  gun.id = "pistol";
+  gun.load = 0;
+  for (const id in gun.own) if (id !== "pistol") gun.own[id] = { mag: GUNS[id].mag, rest: max(gun.own[id].rest, GUNS[id].reserve / 2) };
+  startWave(G.wave, true);
+}
+function finish(win) {
+  G.mode = "end";
+  for (const c of [...chains]) {
+    c.left = 0;
+    settle(c);
+  }
+  clearInput();
+  stopMusic();
+  document.exitPointerLock?.();
+  const sum = Object.values(G.bill).reduce((s, b) => s + b.n * b.price, 0), acc = G.shots ? min(1, G.hits / G.shots) : 0;
+  track("gun_end", { why: win ? "win" : "lose", ev: G.ev || "", wave: G.wave + 1, sec: G.time | 0 });
+  if (win) sfx.get();
+  else sfx.gong();
+  $("paper").innerHTML = `<h2>${win ? rank(G.tip, sum, acc) : "你躺在臭豆腐攤前面"}</h2><p>${win ? (EVENTS[G.ev] ?? EVENTS.boba).win : `阿彪的人把你抬到路邊，還幫你墊了紙箱。撐到第 ${G.wave + 1} 波。`}</p><table>${row("路人打賞", `$${G.tip}`)}${billRows()}${G.paid ? row("阿彪買單", `$${G.paid}（免付）`) : ""}${row(win ? "帶回家" : "目前結餘", `$${G.tip - sum}`, "sum")}${row("擊倒／爆頭", `${G.ko} 人／${G.heads} 次`)}${row("命中率", Math.round(acc * 100) + "%")}${row("時間", `${G.time / 60 | 0} 分 ${G.time % 60 | 0} 秒`)}${seenRow()}</table>${win ? "" : '<button class="go" id="again">這一波再來</button>'}<button class="go" id="restart">從頭開始</button>`;
+  showEnd(win ? 900 : 500);
+  if (!win) $("again").onclick = () => {
+    retryWave();
+    lock();
+  };
+}
+function assist(dt) {
+  let best = 0.13, to = null;
+  const o = eyePos();
+  for (const e of foes) if (!e.dead) {
+    const s = hitSpheres(e)[e.crouch > 0.5 || e.shield ? 0 : 1], dx = s[0] - P.x, dz = s[2] - P.z, h = hypot(dx, dz), ya = wrap(atan2(-dx, -dz) - P.yaw), pa = atan2(s[1] - P.eye, h) - P.pitch, a = hypot(ya, pa);
+    if (a < best && rayBoxes(o, fwd(P.yaw + ya, P.pitch + pa), solids) > h - 0.5) {
+      best = a;
+      to = [ya, pa];
+    }
+  }
+  if (to) {
+    P.yaw += to[0] * min(1, dt * 3.2);
+    P.pitch += to[1] * min(1, dt * 3.2);
+  }
+  return to ? 0.6 : 1;
+}
+function step(dt) {
+  const play = G.mode === "fight" || G.mode === "stall";
+  tickFx(dt);
+  if (G.mode !== "end") tickChains(dt);
+  if (play) {
+    G.time += dt;
+    const k = touch && G.mode === "fight" ? assist(dt) : 1;
+    P.yaw -= inp.dx * k - inp.edge * dt * 1.8;
+    P.pitch = clamp(P.pitch - inp.dy * k, -1.2, 1.2);
+    const g = GUNS[gun.id], o = gun.own[gun.id], h = trace(eyePos(), fwd(), 0.05), on = h.k === "foe";
+    $("cross").classList.toggle("on", on);
+    if (gun.load > 0 && (gun.load -= dt) <= 0) {
+      const n = min(g.mag - o.mag, o.rest);
+      o.mag += n;
+      o.rest -= n;
+    }
+    gun.cool -= dt;
+    P.slapCd -= dt;
+    const near = slapTarget();
+    if (P.roll > 0) ;
+    else if (inp.tap || inp.fire && (g.auto || touch || near) || G.auto && G.mode === "fight" && (near || on && !g.rocket)) shoot();
+    else if (o.mag === 0 && gun.cool < -0.1) reload();
+    inp.tap = false;
+    if (G.mode === "stall") tickStall(dt);
+    if (G.mode === "fight") {
+      const duck = P.duck || keys.KeyC || keys.ControlLeft || keys.ShiftLeft, sp = duck ? 2 : 4.1, m = max(1, hypot(inp.mx, inp.mz)), mx = inp.mx / m, mz = inp.mz / m;
+      P.rollCd -= dt;
+      P.safe -= dt;
+      $("roll").classList.toggle("wait", P.rollCd > 0);
+      if (P.roll > 0) {
+        P.roll -= dt;
+        P.x += P.rx * ROLL.speed * dt;
+        P.z += P.rz * ROLL.speed * dt;
+      } else {
+        P.x += (mx * cos(P.yaw) + mz * sin(P.yaw)) * sp * dt;
+        P.z += (mz * cos(P.yaw) - mx * sin(P.yaw)) * sp * dt;
+      }
+      if (G.hint > 0 && (G.hint -= dt) <= 0) show("hint", false);
+      else if (G.hint > 0 && G.hint < 7.2) show("hint");
+      pushOut(P, 0.34, solids);
+      P.x = clamp(P.x, -ARENA.x, ARENA.x);
+      P.z = clamp(P.z, ARENA.z0, ARENA.z1);
+      P.bob += hypot(mx, mz) * dt * sp * 2.2;
+      P.eye += ((P.roll > 0 ? 0.6 : duck ? 0.82 : 1.55) - P.eye) * min(1, dt * 12);
+      tickShots(dt);
+      tickPicks(dt);
+      for (let i = foes.length; i--; ) if (!tickFoe(foes[i], dt)) {
+        sc.remove(foes[i].g);
+        foes.splice(i, 1);
+      }
+      const alive = foes.filter((e) => !e.dead);
+      G.comboT -= dt;
+      G.spawn -= dt;
+      if (G.mode === "fight" && G.queue.length && alive.length < MAX_ALIVE && G.spawn <= 0) {
+        G.spawn = 0.7;
+        const at = [[-3, -20.5], [0, -20.5], [3, -20.5], [-5.5, -11], [5.5, -5.4], [-5.5, -2.5], [5.5, 2.5]].filter((s3) => hypot(s3[0] - P.x, s3[1] - P.z) > 9);
+        const s2 = pick(at), e = spawn(G.queue.shift(), ...s2);
+        burst(s2[0], 0.4, s2[1], ["#cbb89a"], 8, 1.5, 0.08);
+        if (random() < 0.4) say(e, pick(["在那邊！", "別跑！", "敢動我大哥的珍奶！", "全糖的耶！"]));
+      }
+      if (G.mode === "fight" && !alive.length && !G.queue.length) {
+        if (!G.wait) {
+          G.wait = G.wave === WAVES.length - 1 ? 1.6 : 6;
+          for (const s2 of shots.splice(0)) sc.remove(s2.m);
+          if (WAVES[G.wave].gift) {
+            big("撿新武器！");
+            P.hp = min(100, P.hp + 25);
+            drop(WAVES[G.wave].gift, P.x - sin(P.yaw) * 3, P.z - cos(P.yaw) * 3);
+          }
+        } else if ((G.wait -= dt) <= 0) {
+          if (G.wave === WAVES.length - 1) finish(true);
+          else startWave(G.wave + 1);
+        }
+      }
+      const boss = foes.find((e) => e.f.boss);
+      show("bhp", !!boss);
+      if (boss) $("bhp").firstChild.style.width = max(0, boss.hp / boss.f.hp * 100) + "%";
+      $("left").textContent = G.wait ? "下一波快來了" : `還有 ${alive.length + G.queue.length} 個`;
+      $("tip").textContent = `打賞 $${G.tip}`;
+      $("life").querySelector("i").style.width = P.hp + "%";
+    }
+    $("ammo").querySelector("b").textContent = gun.load > 0 ? "換彈" : o.mag;
+    $("ammo").querySelector("small").textContent = near ? "拖鞋" : `${g.name}　備彈 ${o.rest === Infinity ? "無限" : o.rest}`;
+    $("cross").style.setProperty("--s", 5 + g.spread * 260 + gun.kick * 8 + "px");
+  } else if (G.mode === "cut") {
+    tickEvent(dt);
+  } else if (G.mode === "title") {
+    P.yaw = sin(performance.now() / 3e3) * 0.12;
+    P.pitch = 0.06;
+  }
+  inp.dx = inp.dy = 0;
+  gun.kick = max(0, gun.kick - dt * 8);
+  if (gun.kick < 0.6) flash.visible = false;
+  G.shake = max(0, G.shake - dt * 1.2);
+  P.slap = max(0, P.slap - dt);
+  const z2 = G.slow > 0 && !calm ? 1 : 0, was = G.zoom;
+  G.zoom = abs(z2 - was) < 0.01 ? z2 : was + (z2 - was) * min(1, dt * 14);
+  if (G.zoom !== was) {
+    cam.fov = baseFov * (1 - 0.2 * G.zoom);
+    cam.updateProjectionMatrix();
+  }
+  const tilt = P.roll > 0 && !calm ? sin(P.roll / ROLL.time * PI) : 0;
+  const s = G.shake * 0.12, zoom = G.mode === "cut" ? EVENTS[G.ev].zoom : 0;
+  cam.position.set(P.x + rnd(-s, s), P.eye + sin(P.bob * 2) * 0.025 + rnd(-s, s), P.z - zoom * min(1, G.fall || 0));
+  cam.rotation.set(P.pitch - (P.side ? 0 : tilt * 0.12), P.yaw, G.mode === "end" && P.hp <= 0 ? 0.5 : -P.side * tilt * 0.35);
+  if (G.mode === "end" && P.hp <= 0) cam.position.y = 0.5;
+  const w = cam.aspect < 1 ? 0.13 : 0.24;
+  hand.visible = play;
+  hand.position.set(w + sin(P.bob) * 0.012, -0.2 - (gun.load > 0 ? 0.16 : 0) + abs(cos(P.bob)) * 0.01, -0.42 + gun.kick * 0.06);
+  hand.rotation.x = gun.kick * 0.16 - (gun.load > 0 ? 0.7 : 0);
+  const sw = 1 - P.slap / 0.26;
+  slipper.visible = play && P.slap > 0;
+  slipper.position.set(-0.42 + sw * 0.75, 0.02 - sw * 0.16, -0.5);
+  slipper.rotation.set(0.5, 0.9 - sw * 1.7, -1.2);
+  for (const id in guns3d) guns3d[id].visible = id === gun.id;
+  for (const [id, r] of [["hurt", 1.6], ["dir", 1.2], ["mark", 6]]) {
+    const el = $(id);
+    if (el.style.opacity > 0) el.style.opacity = max(0, el.style.opacity - dt * r);
+  }
+  cam.updateMatrixWorld();
+  tickPops(dt);
+}
+var last = 0;
+var paused = false;
+function loop(now) {
+  requestAnimationFrame(loop);
+  const raw = min(0.05, (now - last) / 1e3 || 0);
+  last = now;
+  if (paused || window.__g.manual) return;
+  advance(raw);
+  ren.render(sc, cam);
+}
+function advance(raw) {
+  if (G.slow > 0) G.slow -= raw;
+  if (G.stop > 0) G.stop -= raw;
+  step(raw * (G.stop > 0 ? 0.08 : G.slow > 0 ? 0.22 : 1));
+}
+var pause = (on) => {
+  paused = on;
+  show("pause", on);
+  if (on) {
+    clearInput();
+    stopMusic();
+  } else {
+    if (G.mode === "fight") startMusic();
+    lock();
+  }
+};
+document.addEventListener("pointerlockchange", () => {
+  const was = inp.locked;
+  inp.locked = !!document.pointerLockElement;
+  if (was && !inp.locked && (G.mode === "fight" || G.mode === "stall")) pause(true);
+  if (G.mode === "cut") paused = false;
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && (G.mode === "fight" || G.mode === "stall")) pause(true);
+});
+$("pause").onclick = () => pause(false);
+$("start").onclick = () => {
+  unlock();
+  newGame();
+  lock();
+};
+$("mute").onclick = () => {
+  $("mute").textContent = toggleMute() ? "靜音" : "聲音";
+};
+$("roll").addEventListener("pointerdown", roll);
+$("load").addEventListener("pointerdown", reload);
+$("duck").addEventListener("pointerdown", () => {
+  P.duck = !P.duck;
+  $("duck").classList.toggle("on", P.duck);
+});
+$("auto").onclick = () => {
+  G.auto = !G.auto;
+  $("auto").classList.toggle("on", G.auto);
+};
+addEventListener("keydown", (e) => {
+  if (e.repeat || G.mode !== "fight" && G.mode !== "stall") return;
+  if (e.code === "KeyR") reload();
+  if (e.code === "Space") roll();
+  const n = +e.code.replace("Digit", ""), ids = Object.keys(gun.own);
+  if (n && ids[n - 1]) equip(ids[n - 1]);
+  if (e.code === "KeyQ") equip(ids[(ids.indexOf(gun.id) + 1) % ids.length]);
+});
+$("how").textContent = touch ? "右邊滑動瞄準，按開火" : "滑鼠瞄準，左鍵開火，R 換彈";
+window.__g = { board, cast: () => cast, actor: () => actor, seen: () => seen, EVENTS, G, P, KIND, chains, advance, roll, slapTarget, spawn, explode, newChain, retryWave, newGame, clearAll, smash, hurtMe, GUNS, equip, foes, shots, picks, gun, inp, step, shoot, FOES, talk, startWave, balloons, breakables, trace, fwd, eyePos, render: () => ren.render(sc, cam), info: () => ren.info.render.calls + " calls / " + ren.info.render.triangles + " tris", manual: false };
+requestAnimationFrame(loop);
+</script></body></html>
