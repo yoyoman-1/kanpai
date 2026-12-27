@@ -756,7 +756,7 @@ var $ = (id) => document.getElementById(id);
 var show = (id, on = true) => $(id).classList.toggle("hide", !on);
 var touch = matchMedia("(pointer:coarse)").matches;
 document.body.classList.add(touch ? "touch" : "mouse");
-var inp = { mx: 0, mz: 0, dx: 0, dy: 0, fire: false, tap: false, edge: 0, locked: false };
+var inp = { mx: 0, mz: 0, dx: 0, dy: 0, fire: false, tap: false, edge: 0, locked: false, at: null, stall: false };
 var keys = {};
 var cv2 = $("cv");
 var ptr = /* @__PURE__ */ new Map();
@@ -796,8 +796,8 @@ cv2.addEventListener("pointerdown", (e) => {
     }
     return;
   }
-  const role = e.clientX < innerWidth * 0.42 && ![...ptr.values()].some((p) => p.role === "move") ? "move" : "look";
-  ptr.set(e.pointerId, { role, x: e.clientX, y: e.clientY, ox: e.clientX, oy: e.clientY });
+  const role = !inp.stall && e.clientX < innerWidth * 0.42 && ![...ptr.values()].some((p) => p.role === "move") ? "move" : "look";
+  ptr.set(e.pointerId, { role, x: e.clientX, y: e.clientY, ox: e.clientX, oy: e.clientY, t: e.timeStamp });
   if (role === "move") {
     show("joy");
     $("joy").style.left = e.clientX + "px";
@@ -830,6 +830,9 @@ addEventListener("pointermove", (e) => {
 });
 for (const n of ["pointerup", "pointercancel"]) addEventListener(n, (e) => {
   if (e.pointerType === "mouse") inp.fire = false;
+  // 射氣球時，點哪裡就射哪裡（滑動才是轉頭）
+  const p = ptr.get(e.pointerId);
+  if (inp.stall && n === "pointerup" && p?.role === "look" && hypot(e.clientX - p.ox, e.clientY - p.oy) < 14 && e.timeStamp - p.t < 400) inp.at = [e.clientX, e.clientY];
   release(e.pointerId);
 });
 document.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -852,6 +855,7 @@ function clearInput() {
   for (const k in keys) keys[k] = false;
   inp.mx = inp.mz = inp.dx = inp.dy = 0;
   inp.fire = inp.tap = false;
+  inp.at = null;
 }
 addEventListener("blur", clearInput);
 function big(t) {
@@ -1011,7 +1015,7 @@ function judgeStall(h, x, y) {
   }
   const n = balloons.filter((b) => !b.on).length;
   $("left").textContent = `打破 ${n} / 8　剩 ${20 - G.shots} 發`;
-  if (n >= 8 && G.shots === 8) startEvent("perfect", [2.75, 1.5, 10.4]);
+  if (n >= 8 && G.shots === 8 && !seen.includes("perfect")) startEvent("perfect", [2.75, 1.5, 10.4]);
   else if (n >= 8 || G.shots >= 20) finishStall(n);
 }
 function startEvent(ev, look3, who) {
@@ -1411,6 +1415,16 @@ function roll() {
   P.rollCd = ROLL.cool;
   sfx.roll();
 }
+// 射向畫面上點到的位置，鏡頭不動；冷卻或換彈中就等好了再射
+function shootAt() {
+  if (gun.cool > 0 || gun.load > 0) return;
+  const [x, y] = inp.at, d = V(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2, 0.5).unproject(cam).sub(cam.position).normalize(), { yaw, pitch } = P;
+  if (gun.own[gun.id].mag > 0) inp.at = null;
+  P.yaw = atan2(-d.x, -d.z);
+  P.pitch = Math.asin(d.y);
+  shoot();
+  if (G.mode === "stall") Object.assign(P, { yaw, pitch });
+}
 function shoot() {
   const near = slapTarget();
   if (near) return slap(near);
@@ -1741,6 +1755,9 @@ function tickFoe(e, dt) {
 }
 function setHud() {
   show("hud");
+  inp.stall = G.mode === "stall";
+  show("auto", !inp.stall);
+  show("duck", !inp.stall);
   drawGuns();
   $("auto").classList.toggle("on", G.auto);
 }
@@ -1882,8 +1899,9 @@ function step(dt) {
     gun.cool -= dt;
     P.slapCd -= dt;
     const near = slapTarget();
-    if (P.roll > 0) ;
-    else if (inp.tap || inp.fire && (g.auto || touch || near) || G.auto && G.mode === "fight" && (near || on && !g.rocket)) shoot();
+    if (inp.at && G.mode === "stall") shootAt();
+    else if (P.roll > 0) ;
+    else if (inp.tap || inp.fire && (g.auto || touch && G.mode === "fight" || near) || G.auto && G.mode === "fight" && (near || on && !g.rocket)) shoot();
     else if (o.mag === 0 && gun.cool < -0.1) reload();
     inp.tap = false;
     if (G.mode === "stall") tickStall(dt);
@@ -2047,7 +2065,7 @@ addEventListener("keydown", (e) => {
   if (n && ids[n - 1]) equip(ids[n - 1]);
   if (e.code === "KeyQ") equip(ids[(ids.indexOf(gun.id) + 1) % ids.length]);
 });
-$("how").textContent = touch ? "右邊滑動瞄準，按開火" : "滑鼠瞄準，左鍵開火，R 換彈";
-window.__g = { board, cast: () => cast, actor: () => actor, seen: () => seen, EVENTS, G, P, KIND, chains, advance, roll, slapTarget, spawn, explode, newChain, retryWave, newGame, clearAll, smash, hurtMe, GUNS, equip, foes, shots, picks, gun, inp, step, shoot, FOES, talk, startWave, balloons, breakables, trace, fwd, eyePos, render: () => ren.render(sc, cam), info: () => ren.info.render.calls + " calls / " + ren.info.render.triangles + " tris", manual: false };
+$("how").textContent = touch ? "點氣球就會開火，滑動可以轉頭看" : "滑鼠瞄準，左鍵開火，R 換彈";
+window.__g = { cam, board, cast: () => cast, actor: () => actor, seen: () => seen, EVENTS, G, P, KIND, chains, advance, roll, slapTarget, spawn, explode, newChain, retryWave, newGame, clearAll, smash, hurtMe, GUNS, equip, foes, shots, picks, gun, inp, step, shoot, FOES, talk, startWave, balloons, breakables, trace, fwd, eyePos, render: () => ren.render(sc, cam), info: () => ren.info.render.calls + " calls / " + ren.info.render.triangles + " tris", manual: false };
 requestAnimationFrame(loop);
 </script></body></html>
