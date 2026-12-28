@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>挑豆子</title>
+<meta name="description" content="兩根鐵筷，把混在一起的豆子和米分開。最後一關是糖和鹽。免下載，手機、電腦都能玩。">
+<meta property="og:title" content="挑豆子"><meta property="og:description" content="兩根鐵筷，把混在一起的豆子和米分開。最後一關是糖和鹽。免下載，手機、電腦都能玩。"><meta property="og:image" content="https://yoyoman-1.github.io/kanpai/bean/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://yoyoman-1.github.io/kanpai/bean/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://yoyoman-1.github.io/kanpai/bean/"><link rel="icon" href="../icon-192.png">
+<script>if(/github\.io$/.test(location.hostname)){const s=document.createElement('script');s.defer=true;s.src='https://cloud.umami.is/script.js';s.dataset.websiteId='7116ffc5-6612-4917-9ff3-f57cf074b807';document.head.append(s)}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{color-scheme:dark;--mat:#14513f;--ink:#fff8ea;--hot:#ff7a2f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--mat);color:var(--ink);font:16px/1.5 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{transition:background .4s}
+#g{position:fixed;inset:0;margin:auto;touch-action:none;display:block}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:12px;background:#0004;padding:6px 14px}
+button:focus-visible{outline:3px solid #fff}
+button.go{background:var(--hot);color:#2a0f00;font-size:20px;min-height:56px;padding:8px 26px}
+#hud{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100%,var(--w,420px));display:flex;gap:8px;align-items:center;padding:8px 10px;pointer-events:none}
+#hud button{pointer-events:auto}#hud div{flex:1;text-align:center;line-height:1.2}
+#num{font-size:20px}#sub{font-size:13px}
+#tip{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(92%,390px);text-align:center;pointer-events:none;font-size:16px;text-shadow:0 1px 3px #0008}
+.pane{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:16px}
+#menu{justify-content:flex-end;gap:10px;background:linear-gradient(#0000 38%,var(--mat) 62%)}
+h1{font-size:clamp(44px,13vw,60px);line-height:1.05;margin:0;font-weight:400}
+p{margin:0;text-align:center;max-width:24em;text-wrap:balance}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,420px)}
+#list button{text-align:left;padding:8px 12px;line-height:1.3}#list small{display:block;font-size:13px}
+#end{justify-content:center;background:#0009}
+#card{background:#fff8ea;color:#2b1c10;border-radius:20px;padding:22px 20px;width:min(100%,360px);display:grid;gap:12px;text-align:center;justify-items:center}
+#card h2{margin:0;font-size:32px;line-height:1.1;font-weight:400}#card button:not(.go){background:#2b1c1018}
+#stars{font-size:40px;line-height:1;color:#e85d10;letter-spacing:4px}#row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+</style></head><body>
+<canvas id="g" aria-label="挑豆子的桌面"></canvas>
+<div id="hud" hidden><button id="quit">離開</button><div><span id="num"></span><br><span id="sub"></span></div><button id="done">收工</button></div>
+<div id="tip" role="status"></div>
+<div id="menu" class="pane"><h1>挑豆子</h1><p id="hello">阿嬤把豆子和米打翻在一起了。<br>你有一雙鐵筷，慢慢挑。</p><button class="go" id="start">開始挑</button><div id="list"></div></div>
+<div id="end" class="pane" hidden><div id="card"><div id="stars"></div><h2 id="ttl"></h2><p id="msg"></p><button class="go" id="next"></button><div id="row"><button id="again">再挑一次</button><button id="copy">複製戰績</button><button id="home">選關</button></div></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),W=420,ZW=84,TOP=66,REACH=170,TOUCH=100/170;// TOUCH：筷子前段貼桌的比例，後段握在手上懸空
+
+// 顆粒：r 半徑、d 兩顆粒子的距離（0＝圓的）、c 底色、h 亮面、s 暗面
+const K={
+ lentil:{n:'紅扁豆',r:5.6,d:0,c:'#ff8a3c',h:'#ffc08a',s:'#c4500f'},
+ rice:{n:'米',r:3.4,d:7.6,c:'#f6f1e2',h:'#ffffff',s:'#b9b096'},
+ red:{n:'紅豆',r:5.8,d:4.6,c:'#9c1f2b',h:'#e0707a',s:'#560c14',eye:1},
+ mung:{n:'綠豆',r:5.2,d:2.4,c:'#8fb33a',h:'#d4ea8e',s:'#4f6a14',eye:1},
+ soy:{n:'黃豆',r:6.6,d:0,c:'#ecc566',h:'#fff0b8',s:'#a87a22',eye:1},
+ nut:{n:'花生',r:6.2,d:7,c:'#b5603a',h:'#e6a27e',s:'#6c2f16'},
+ bs:{n:'黑芝麻',r:3.1,d:3.4,c:'#2a2422',h:'#77695f',s:'#0c0908'},
+ ws:{n:'白芝麻',r:3.1,d:3.4,c:'#fbf0d2',h:'#ffffff',s:'#b59d6b'},
+ sugar:{n:'糖',r:4.5,d:0,c:'#f3e9cf',h:'#ffffff',s:'#c9bb95',cube:.86},
+ salt:{n:'鹽',r:4.5,d:0,c:'#ffffff',h:'#ffffff',s:'#b4bfc9',cube:1}};
+// z：左盤、右盤、（上盤）　n：各幾粒　t：三星秒數、二星秒數（草案，試玩後調）
+const LV=[
+ {n:'暖身',z:['lentil','rice'],q:12,t:[35,70],mat:'#14513f',say:'橘的撥左邊，白的撥右邊。放錯太多粒，阿嬤會收走。'},
+ {n:'紅豆綠豆',z:['red','mung'],q:28,t:[75,130],mat:'#c9b48c',dark:1,say:'紅豆湯和綠豆湯，不能煮成同一鍋。'},
+ {n:'扁豆和米',z:['lentil','rice'],q:55,t:[130,220],mat:'#1b2f4b',say:'先從豆堆拖一小串下來，再左右撥開。'},
+ {n:'三個盤子',z:['red','nut','soy'],q:22,t:[110,190],mat:'#2c6a72',say:'黃豆要往上推，上面也有一個盤子。'},
+ {n:'阿嬤開電扇',z:['mung','rice'],q:34,t:[110,190],mat:'#6b2737',fan:1,say:'電扇轉過來會把豆子吹跑，用筷子擋住。'},
+ {n:'黑白芝麻',z:['bs','ws'],q:55,t:[160,260],mat:'#c56a4a',say:'眼睛休息一下再開始。'},
+ {n:'糖和鹽',z:['sugar','salt'],q:24,t:[120,220],mat:'#222b30',blind:1,say:'糖偏黃、有點透，鹽是全白的。放錯不會告訴你是哪一粒。'},
+ {n:'發呆模式',z:['lentil','rice'],q:200,zen:1,mat:'#1d2226',say:'400 粒，不計時，想停就停。'}];
+let best={};try{best=JSON.parse(localStorage.getItem('bean:best'))||{}}catch{}
+const cv=$('g'),cx=cv.getContext('2d');
+let H=800,S=1,FLOOR=670,lv=0,L=LV[0],mode='menu',time=0,begun=false,G=[],P=[],bad=0,good=0,wind=0,windT=0,combo=0,comboT=0,blow=false,next=1,pulse=[0,0,0],pops=[],bot=null,quiet=0,miss=0,cap=0;
+const PEN=3;// 每放錯一粒加幾秒
+const mk=(s)=>({s,x:W/2+s*70,y:600,tx:W/2+s*70,ty:600,down:false,id:null});
+const ST=[mk(-1),mk(1)];
+const ev=(n,d)=>{try{window.umami?.track(n,d)}catch{}};
+// ---------- 聲音 ----------
+let ac=null,nb,lastTick=0;
+const wake=()=>{try{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();nb=ac.createBuffer(1,2000,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<2000;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/160)}ac.resume()}catch{}};
+const tick=v=>{if(!ac||mode!=='play'||ac.currentTime-lastTick<.022)return;lastTick=ac.currentTime;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.playbackRate.value=.7+Math.random()*.8;f.type='bandpass';f.frequency.value=2200+Math.random()*2600;f.Q.value=2;g.gain.value=Math.min(.35,v*.12);s.connect(f).connect(g).connect(ac.destination);s.start()};
+const tone=(f,d,v,type='sine')=>{if(!ac||mode==='menu')return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)};
+const PENTA=[0,2,4,7,9];
+// ---------- 開局 ----------
+function setup(i,q){
+ lv=i;L=LV[i];time=0;begun=false;wind=0;windT=9;combo=0;pops=[];G=[];P=[];bot=null;quiet=miss=0;blow=false;next=1;
+ document.body.style.setProperty('--mat',L.mat);document.body.style.setProperty('--ink',L.dark?'#2a1c0c':'#fff8ea');
+ const n=q||L.q,bag=[];cap=L.zen||L.blind?0:Math.max(5,Math.round(n*L.z.length*.15));L.z.forEach((k,z)=>{for(let j=0;j<n;j++)bag.push([k,z])});
+ for(let j=bag.length-1;j>0;j--){const m=Math.random()*(j+1)|0;[bag[j],bag[m]]=[bag[m],bag[j]]}
+ const area=bag.reduce((a,[k])=>a+Math.PI*K[k].r**2+K[k].d*K[k].r*2,0)/.72,rx=Math.min(112,Math.sqrt(area/Math.PI)*1.25),ry=area/Math.PI/rx,cy=L.z[2]?TOP+ZW+70+ry:TOP+50+ry;
+ for(const [k,z] of bag){const a=Math.random()*7,u=Math.sqrt(Math.random()),t=K[k],b=Math.random()*7,x=W/2+Math.cos(a)*u*rx,y=cy+Math.sin(a)*u*ry,g={k,z,m:0,at:-1,hit:false,a:b,v:Math.random()*3|0,p:[]};
+  for(let j=0;j<(t.d?2:1);j++){const p={x:x+Math.cos(b)*t.d*(j-.5),y:y+Math.sin(b)*t.d*(j-.5),px:0,py:0,vx:0,vy:0,r:t.r,g};g.p.push(p);P.push(p)}G.push(g)}
+ for(const s of ST){s.down=false;s.id=null;s.x=s.tx=W/2+s.s*60;s.y=s.ty=FLOOR+40}
+ for(let j=0;j<160;j++)step();for(const p of P)p.vx=p.vy=0;count(true);
+}
+// ---------- 物理：平放在桌上，摩擦大，不推就不動 ----------
+const seg=s=>{const dx=(s.x-W/2)/(W/2)*34;return[s.x+dx,s.y-REACH,s.x,s.y]};
+const CELL=15,GW=32,head=new Int16Array(GW*72);let nxt=new Int16Array(1200);
+function step(){
+ for(const p of P){p.px=p.x;p.py=p.y;p.x+=p.vx;p.y+=p.vy;p.w=p.vx!==0||p.vy!==0}
+ for(const s of ST){s.mx=s.tx-s.x;s.my=s.ty-s.y;const l=Math.hypot(s.mx,s.my),c=s.down?4.5:60;if(l>c){s.mx*=c/l;s.my*=c/l}s.x+=s.mx;s.y+=s.my;s.g=seg(s)}
+ head.fill(-1);for(let i=0;i<P.length;i++){const p=P[i],k=p.c=(p.x/CELL|0)+1+((p.y/CELL|0)+1)*GW;nxt[i]=head[k];head[k]=i}
+ for(let it=0;it<2;it++){
+  for(let i=0;i<P.length;i++){const p=P[i];if(!p.w)continue;
+   for(let oy=-GW;oy<=GW;oy+=GW)for(let ox=-1;ox<2;ox++)for(let j=head[p.c+oy+ox];j>=0;j=nxt[j]){const q=P[j];if(q.g===p.g||(q.w&&j<=i))continue;const dx=q.x-p.x,dy=q.y-p.y,R=p.r+q.r,d2=dx*dx+dy*dy;if(d2>=R*R)continue;
+    const d=Math.sqrt(d2)||.01,m=(R-d)*.42,nx=dx/d,ny=dy/d;if(m<.004)continue;p.x-=nx*m;p.y-=ny*m;q.x+=nx*m;q.y+=ny*m;
+    if(!it){const rx=(q.x-q.px-p.x+p.px)*.12,ry=(q.y-q.py-p.y+p.py)*.12,t=ry*nx-rx*ny;p.x-=ny*t;p.y+=nx*t;q.x+=ny*t;q.y-=nx*t}
+    if(m>.02)q.w=true}}
+  for(const s of ST){if(!s.down)continue;const[ax,ay,bx,by]=s.g,ux=bx-ax,uy=by-ay,uu=ux*ux+uy*uy;
+   for(const p of P){if(p.g.ok||p.y<ay-12||p.y>by)continue;const t=Math.max(0,Math.min(TOUCH,((p.x-ax)*ux+(p.y-ay)*uy)/uu)),dx=p.x-ax-ux*t,dy=p.y-ay-uy*t,R=p.r+3.4,d2=dx*dx+dy*dy;if(d2>=(R+.8)**2)continue;p.w=true;
+    const d=Math.sqrt(d2)||.01,nx=dx/d,ny=dy/d;if(d<R){p.x+=nx*(R-d);p.y+=ny*(R-d)}
+    if(!it){const f=(s.mx*-ny+s.my*nx)*.8;p.x-=ny*f;p.y+=nx*f;const v=Math.hypot(s.mx,s.my);if(v>.6&&Math.random()<.05)tick(v)}}}
+  for(const g of G){const t=K[g.k];if(!t.d)continue;const[a,b]=g.p,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,m=(d-t.d)/d/2;a.x+=dx*m;a.y+=dy*m;b.x-=dx*m;b.y-=dy*m}
+  for(const p of P){p.x=Math.max(p.r,Math.min(W-p.r,p.x));p.y=Math.max(TOP+p.r,Math.min(FLOOR-p.r,p.y));
+   if(p.g.ok){const z=p.g.z;if(z===0)p.x=Math.min(ZW,p.x);else if(z===1)p.x=Math.max(W-ZW,p.x);else{p.y=Math.min(TOP+ZW,p.y);p.x=Math.max(ZW,Math.min(W-ZW,p.x))}}}
+ }
+ let e=0;for(const p of P){let vx=(p.x-p.px)*.62,vy=(p.y-p.py)*.62;const v=Math.hypot(vx,vy);if(v<.012)vx=vy=0;else if(v>2.2){vx*=2.2/v;vy*=2.2/v}p.vx=vx;p.vy=vy;e+=v}return e;
+}
+const pos=g=>{const a=g.p[0],b=g.p[1]||a;return[(a.x+b.x)/2,(a.y+b.y)/2]};
+const zone=(x,y)=>x<ZW?0:x>W-ZW?1:L.z[2]&&y<TOP+ZW?2:-1;
+function count(mute){
+ good=bad=0;for(const g of G){const[x,y]=pos(g),z=zone(x,y);
+  if(z!==g.at){if(!mute&&z>=0&&mode==='play'){if(L.blind){tone(520,.09,.06)}else if(z===g.z){if(!g.hit){combo=comboT>0?combo+1:0;comboT=1.1;g.hit=true;const c=Math.min(combo,14);tone(392*2**((PENTA[c%5]+12*(c/5|0))/12),.22,.07);pulse[z]=Math.min(1,pulse[z]+.35);if(combo>4&&combo%5===4)pops.push({x:z===0?120:z===1?300:210,y:z===2?170:y,t:1,s:'連續 '+(combo+1)+' 粒'})}}else{if(cap&&!(g.m>>z&1)&&!blow&&!(L.fan&&windT>10)){miss++;time+=PEN}g.m|=1<<z;tone(130,.2,.14,'triangle');navigator.vibrate?.(25);combo=0;pulse[z]=-1}}g.at=z}
+  // 放對就定住，筷子不會再把它帶出來；糖鹽關不定住，不然一撥就知道答案
+  g.ok=!L.blind&&z===g.z;
+  if(z>=0)z===g.z?good++:bad++}
+}
+// ---------- 流程 ----------
+const mmss=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
+function play(i){wake();mode='play';setup(i);$('menu').hidden=$('end').hidden=true;$('hud').hidden=false;$('tip').textContent=L.say;hud();ev('bean_start',{lv:L.n})}
+function menu(){mode='menu';setup(0,60);bot={v:3.2};$('menu').hidden=false;$('end').hidden=$('hud').hidden=true;$('tip').textContent='';
+ $('list').innerHTML=LV.map((l,i)=>{const b=best[i];return`<button data-i="${i}">${l.n}<small>${l.zen?'400 粒，不計時':b?'★'.repeat(b.s)+'☆'.repeat(3-b.s)+' '+mmss(b.t):l.z.map(k=>K[k].n).join('、')}</small></button>`}).join('')}
+function hud(){const left=G.length-good,set=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v};const A=L.zen?`${good} / ${G.length} 粒`:mmss(time);set('num',A);
+ const B=L.blind?`桌上還有 ${G.length-good-bad} 粒`:L.zen?(bad?`放錯 ${bad} 粒`:'慢慢來'):`還有 ${left} 粒，出錯 ${miss}/${cap}`;set('sub',B)}
+function finish(all,over){
+ mode='end';ev('bean_end',{lv:L.n,why:over?'over':all?'clear':'quit',sec:Math.round(time),miss});const w=[];L.z.forEach((_,z)=>L.z.forEach((k,j)=>{if(j!==z){const c=G.filter(g=>g.at===z&&g.z===j).length;if(c)w.push(`${K[L.z[z]].n}盤裡混了 ${c} 粒${K[k].n}`)}}));const rest=G.length-good-bad;if(rest)w.push(`桌上還剩 ${rest} 粒`);
+ const s=!all?0:L.zen||time<=L.t[0]?3:time<=L.t[1]?2:1;
+ $('stars').textContent='★'.repeat(s)+'☆'.repeat(3-s);$('ttl').textContent=all?(s===3&&!miss?'一粒都沒錯':'挑乾淨了'):'阿嬤看了一眼';
+ $('msg').textContent=all?`${G.length} 粒，${mmss(time)} 挑完`+(miss?`（放錯 ${miss} 粒，加了 ${miss*PEN} 秒）。`:'。')+(s<3?`${mmss(L.t[s===2?0:1])} 內可以多一顆星。`:L.blind?'你的眼睛是顯微鏡。':'阿嬤說你可以去市場上班。'):w.join('，')+'。'+(rest?'':'差一點點，真的很癢。');
+ if(all&&!L.zen){const b=best[lv];if(!b||time<b.t)best[lv]={t:time,s};try{localStorage.setItem('bean:best',JSON.stringify(best))}catch{}}
+ if(over){$('ttl').textContent='阿嬤把盤子收走了';$('msg').textContent=`放錯超過 ${cap} 粒。整把掃過去不算挑，要先分開再撥。`}
+ $('again').hidden=!!over;$('next').textContent=over?'再挑一次':all?(lv<LV.length-1?'下一關：'+LV[lv+1].n:'回選關'):'回去挑完';$('next').dataset.a=over?'r':all?'n':'b';
+ $('end').hidden=false;$('hud').hidden=true;if(all)[0,4,7,12].forEach((n,i)=>setTimeout(()=>tone(523*2**(n/12),.5,.1),i*110));
+}
+$('start').onclick=()=>{const i=LV.findIndex((l,i)=>!l.zen&&!best[i]);play(i<0?LV.length-1:i)};
+$('list').onclick=e=>{const b=e.target.closest('button');b&&play(+b.dataset.i)};
+$('quit').onclick=$('home').onclick=menu;$('again').onclick=()=>play(lv);$('done').onclick=()=>finish(good===G.length);
+$('next').onclick=()=>{if($('next').dataset.a==='r')play(lv);else if($('next').dataset.a==='b'){mode='play';$('end').hidden=true;$('hud').hidden=false}else lv<LV.length-1?play(lv+1):menu()};
+$('copy').onclick=async()=>{ev('bean_share');const t=`挑豆子「${L.n}」${G.length} 粒，${good===G.length?'挑乾淨':'挑對 '+good+' 粒'}，花了 ${mmss(time)}`+(/github\.io$/.test(location.hostname)?' '+location.origin+location.pathname:'');try{await navigator.clipboard.writeText(t);$('copy').textContent='複製好了'}catch{$('msg').textContent=t}setTimeout(()=>$('copy').textContent='複製戰績',1500)};
+// ---------- 操作：手指握在筷子最尾端，筷尖在手指上方，不會被手擋住 ----------
+const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/S,(e.clientY-r.top)/S]};
+const put=(s,e)=>{const[x,y]=at(e);s.tx=Math.max(0,Math.min(W,x));s.ty=Math.max(TOP,Math.min(FLOOR+REACH-2,y))};
+cv.addEventListener('pointerdown',e=>{if(mode!=='play'||e.button>0)return;wake();e.preventDefault();const[x]=at(e);let s=ST[x<W/2?0:1];
+ if(e.pointerType==='mouse')s=ST[1];else if(s.id!==null)s=ST[ST[0]===s?1:0];if(s.id!==null)return;
+ s.id=e.pointerId;put(s,e);s.x=s.tx;s.y=s.ty;s.down=true;try{cv.setPointerCapture(e.pointerId)}catch{}
+ if(!begun){begun=true;setTimeout(()=>{if(mode==='play')$('tip').textContent=''},3500)}});
+cv.addEventListener('pointermove',e=>{const s=ST.find(s=>s.id===e.pointerId);if(s)put(s,e);else if(e.pointerType==='mouse'&&mode==='play'&&ST[1].id===null)put(ST[1],e)});
+const up=e=>{for(const s of ST)if(s.id===e.pointerId){s.id=null;s.down=false}};
+for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,up);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{if(mode==='play')e.preventDefault()},{passive:false});
+// ---------- 自動挑（封面示範、測試共用）：夾到目標反側，平推進盤 ----------
+function drive(){
+ const b=bot;if(b.g&&b.g.at!==b.g.z&&b.n++<260){const s=b.s,[x,y]=pos(b.g),z=b.z;
+  if(b.g.z===2&&z!==2&&Math.abs(x-W/2)<60){b.g=null;return}
+  if(z===2){s.tx=x;s.ty-=b.v;if(s.ty<TOP+REACH+30)b.g=null}else{s.tx+=(z?1:-1)*b.v;if(s.tx<14||s.tx>W-14)b.g=null}return}
+ for(const s of ST)s.down=false;b.g=null;if((b.w=(b.w||0)+1)<8)return;b.w=0;
+ const c=G.filter(g=>g.at!==g.z);if(!c.length)return;const low=c.sort((a,d)=>pos(d)[1]-pos(a)[1])[b.k=((b.k||0)+1)%3?0:Math.random()*c.length|0];
+ b.g=low;b.n=0;const[x,y]=pos(low),z=b.z=low.z===2&&Math.abs(x-W/2)>95?(x<W/2?1:0):low.z,s=b.s=ST[z===0?1:0],tx=z===2?x:x+(z?-13:13),X=(tx+34)/(1+34/(W/2));s.x=s.tx=Math.max(0,Math.min(W,X));s.y=s.ty=Math.min(FLOOR+REACH-4,(z===2?y+12:L.blind?y+3:y-3)+REACH);s.down=true;
+}
+// ---------- 畫面 ----------
+const SPR={},SH={};let BG=null,bgKey='';
+function sprites(){const q=4;for(const k in K){const t=K[k],o=document.createElement('canvas');o.width=(t.r*2+t.d+2)*q;o.height=(t.r*2+2)*q;const y=o.getContext('2d');y.scale(q,q);y.fillStyle='#0004';y.beginPath();y.roundRect(1,1,t.r*2+t.d,t.r*2,t.r);y.fill();SH[k]={c:o,w:o.width/q,h:o.height/q};SPR[k]=[0,1,2].map(v=>{const w=(t.d+t.r*2+4)*q,c=document.createElement('canvas');c.width=w;c.height=(t.r*2+4)*q;const x=c.getContext('2d');x.scale(q,q);x.translate(w/q/2,t.r+2);
+  const path=o=>{x.beginPath();if(t.cube)x.roundRect(-t.r+o,-t.r+o,(t.r-o)*2,(t.r-o)*2,1.1);else x.roundRect(-t.d/2-t.r+o,-t.r+o,t.d+(t.r-o)*2,(t.r-o)*2,t.r-o)};
+  const g=x.createRadialGradient(-t.r*.3,-t.r*.35,t.r*.1,0,0,t.r+t.d/2+1);g.addColorStop(0,t.h);g.addColorStop(.42,t.c);g.addColorStop(1,t.s);
+  x.globalAlpha=t.cube||1;path(0);x.fillStyle=g;x.fill();x.filter='none';if(v){path(0);x.fillStyle=v===1?'#ffffff1c':'#0000001a';x.fill()}
+  if(t.cube){x.strokeStyle='#ffffffaa';x.lineWidth=.6;path(.8);x.stroke()}if(t.eye){x.fillStyle='#fff9';x.beginPath();x.ellipse(0,t.r*.55,t.r*.42,t.r*.16,0,0,7);x.fill()}
+  if(k==='nut'){x.strokeStyle='#6c2f1666';x.lineWidth=.7;for(const o of[-2.4,.4,3]){x.beginPath();x.moveTo(-t.d/2-3,o);x.quadraticCurveTo(0,o-1.4,t.d/2+3,o);x.stroke()}}
+  return{c,w:w/q,h:t.r*2+4}})}}
+function draw(){
+ const d=cv.width/W; const key=L.mat+cv.width+'x'+cv.height;if(key!==bgKey){bgKey=key;BG=document.createElement('canvas');BG.width=cv.width;BG.height=cv.height;const b=BG.getContext('2d',{alpha:false});b.scale(d,d);b.fillStyle=L.mat;b.fillRect(0,0,W,H);b.fillStyle=L.dark?'#0000000a':'#ffffff09';for(let y=0;y<H;y+=28)for(let x=(y/28%2)*14;x<W;x+=28){b.beginPath();b.arc(x+7,y+7,3,0,7);b.fill()}}
+ cx.setTransform(1,0,0,1,0,0);cx.drawImage(BG,0,0);cx.setTransform(d,0,0,d,0,0);
+ const Z=[[6,TOP,ZW-10,FLOOR-TOP],[W-ZW+4,TOP,ZW-10,FLOOR-TOP],[ZW+4,TOP,W-ZW*2-8,ZW-6]];
+ L.z.forEach((k,z)=>{const[x,y,w,h]=Z[z],p=pulse[z]<0&&pulse[z]>-.08?0:pulse[z];cx.fillStyle=L.dark?'#0000001c':'#00000038';cx.beginPath();cx.roundRect(x,y,w,h,14);cx.fill();cx.lineWidth=p<0?4:2+Math.max(0,p)*3;cx.strokeStyle=p<0?'#ff3b30':K[k].c;cx.globalAlpha=p<0?1:.55+Math.max(0,p)*.45;cx.stroke();cx.globalAlpha=.85;
+  if(mode!=='menu'){cx.fillStyle=L.dark?'#2a1c0c':'#fff8ea';cx.font='17px Huninn,sans-serif';cx.textAlign='center';cx.fillText(K[k].n,x+w/2,z===2?y+h-10:FLOOR+22)}cx.globalAlpha=1});
+ const put2=(o,x,y,a)=>{const c=Math.cos(a)*d,n=Math.sin(a)*d;cx.setTransform(c,n,-n,c,x*d,y*d);cx.drawImage(o.c,-o.w/2,-o.h/2,o.w,o.h)};
+ for(const g of G){const p=g.p[0],q=g.p[1];if(!q)g.a+=p.vx*.12;else g.a=Math.atan2(q.y-p.y,q.x-p.x);g.x=q?(p.x+q.x)/2:p.x;g.y=q?(p.y+q.y)/2:p.y;put2(SH[g.k],g.x+1.4,g.y+2.2,g.a)}cx.setTransform(d,0,0,d,0,0);
+ const last=!L.blind&&mode==='play'&&G.length-good<=6;
+ for(const g of G){if(!L.blind&&mode!=='menu'&&g.at!==g.z&&(g.at>=0||last)){cx.setTransform(d,0,0,d,0,0);cx.strokeStyle=g.at>=0?'#ff3b30':L.dark?'#2a1c0c':'#fff';cx.lineWidth=2;cx.beginPath();cx.arc(g.x,g.y,K[g.k].r+K[g.k].d/2+4+Math.sin(performance.now()/160)*1.5,0,7);cx.stroke()}put2(SPR[g.k][g.v],g.x,g.y,g.a)}cx.setTransform(d,0,0,d,0,0);
+ if(L.fan&&mode==='play'&&begun){const w=windT<2.2,dir=wind||1;if(w||wind){cx.fillStyle='#fff8ea';cx.font='20px Huninn,sans-serif';cx.textAlign='center';cx.fillText(windT<2.2&&!blow?`電扇要轉過來了 ${next>0?'→':'←'}`:'',W/2,FLOOR-14)}
+  if(blow){cx.strokeStyle='#fff6';cx.lineWidth=2;for(let i=0;i<14;i++){const y=TOP+30+i*(FLOOR-TOP-50)/14,x=((performance.now()*.5+i*97)%(W+100))-50,X=next>0?x:W-x;cx.beginPath();cx.moveTo(X,y);cx.lineTo(X-next*40,y);cx.stroke()}}}
+ for(const s of ST){if(mode==='end')break;const[ax,ay,bx,by]=seg(s),k=1.03,ex=ax+(bx-ax)*k,ey=ay+(by-ay)*k,l=s.down?3:12;cx.lineCap='round';cx.globalAlpha=s.down?1:.62;
+  cx.strokeStyle='#0005';cx.lineWidth=7;cx.beginPath();cx.moveTo(ax+l,ay+l);cx.lineTo(ex+l+9,ey+l+5);cx.stroke();
+  const nx=(ey-ay),ny=-(ex-ax),n=Math.hypot(nx,ny),q=(w1,w2,o,c)=>{cx.fillStyle=c;cx.beginPath();cx.moveTo(ax+nx/n*(o-w1),ay+ny/n*(o-w1));cx.lineTo(ax+nx/n*(o+w1),ay+ny/n*(o+w1));cx.lineTo(ex+nx/n*(o+w2),ey+ny/n*(o+w2));cx.lineTo(ex+nx/n*(o-w2),ey+ny/n*(o-w2));cx.fill()};
+  cx.fillStyle='#8d979d';cx.beginPath();cx.arc(ax,ay,3.2,0,7);cx.fill();q(3.2,5.4,0,'#8d979d');q(2,3.4,-.8,'#c9d1d5');q(.7,1.1,-1.6,'#ffffff');cx.globalAlpha=1}
+ for(const p of pops){cx.globalAlpha=Math.min(1,p.t*2);cx.fillStyle=L.dark?'#2a1c0c':'#fff8ea';cx.font='22px Huninn,sans-serif';cx.textAlign='center';cx.fillText(p.s,p.x,p.y-(1-p.t)*30);cx.globalAlpha=1}
+}
+// ---------- 主迴圈 ----------
+let acc=0,prev=0,moving=0;
+function tickFrame(dt){
+ if(mode==='end')return;if(bot)drive();
+ if(mode==='play'&&(begun||bot)){if(!L.zen)time+=dt;
+  if(L.fan){windT-=dt;if(blow){for(const g of G)if(g.at<0)for(const p of g.p)p.vx+=next*.2;moving=1;if(windT<=0){blow=false;next=-next;windT=11}}else if(windT<=0){blow=true;windT=1.1;tone(90,1.1,.12,'sawtooth')}}}
+ if(moving>.01||ST.some(s=>s.down)){moving=0;let n=4;for(const s of ST)if(s.down)n=Math.max(n,Math.min(12,Math.ceil(Math.hypot(s.tx-s.x,s.ty-s.y)/4.4)));for(let i=0;i<n;i++)moving+=step()}
+ else for(const s of ST){s.x=s.tx;s.y=s.ty}
+ count();comboT-=dt;for(let i=0;i<3;i++)pulse[i]*=.93;pops=pops.filter(p=>(p.t-=dt)>0);
+ if(mode==='play'){hud();if(cap&&miss>cap&&!window.__b.easy)finish(false,true);else if(good===G.length){if((quiet+=dt)>.5)finish(true)}else{quiet=0;if(L.blind&&good+bad===G.length&&bad)$('tip').textContent='都進盤了，但是有放錯的。';else if(L.blind&&begun&&time>5)$('tip').textContent=''}}
+ else if(bot&&good===G.length&&(quiet+=dt)>3){setup(0,45);bot={v:3.2}}
+}
+function loop(t){const dt=Math.min(.05,(t-prev)/1000||0);prev=t;if(!window.__b.manual){acc+=dt;let k=0;while(acc>=1/61&&k++<2){tickFrame(1/60);acc-=1/60}if(acc>.05)acc=0}draw();requestAnimationFrame(loop)}
+function size(){const w=innerWidth,h=innerHeight,r=Math.max(1.55,Math.min(2.15,h/w));S=Math.min(w/W,h/(W*r));H=Math.round(W*r);FLOOR=H-REACH;const d=Math.min(2,devicePixelRatio||1);cv.style.width=W*S+'px';cv.style.height=H*S+'px';cv.width=W*S*d;cv.height=H*S*d;document.body.style.setProperty('--w',W*S+'px')}
+addEventListener('resize',size);
+window.__b={manual:false,get G(){return G},get st(){return{mode,time,good,bad,miss,cap,ttl:$('ttl').textContent,n:G.length,lv}},ST,LV,draw,play,pos,tickFrame,setBot:v=>bot=v?{v}:null,geo:()=>({S,H,FLOOR,W,box:cv.getBoundingClientRect().toJSON()})};
+size();sprites();menu();requestAnimationFrame(loop);
+}
+</script></body></html>
