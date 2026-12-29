@@ -457,6 +457,7 @@ textarea { resize: vertical; line-height: 1.5; }
 .bb-answer .bb-word { margin: 6px 0; padding: 12px 8px; }
 @keyframes bb-shake { 0%, 100% { transform: none; } 10%, 50%, 90% { transform: translateX(-10px) rotate(-1.5deg); } 30%, 70% { transform: translateX(10px) rotate(1.5deg); } }
 @media (prefers-reduced-motion: reduce) { .bb-bomb.tick, .bb-boom { animation: none; } }
+.bb-last { text-align: center; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -3617,9 +3618,9 @@ function bbMatch(target, heard) {
     else if (Math.abs(D[i][j] - D[i - 1][j - 1] - c) < 1e-9) { hit[i - 1] = c < 1; if (c > 0 && c < 1) near++; i--; j--; }
     else j--;
   }
-  // 難字錯一個就不算（口音差一點可以）；繞口令容許錯幾個字，但平翹舌、ㄋㄌ混太多不算，也一定要唸到句尾
-  const need = n <= 4 ? 0.84 : 0.79;
-  return { score, hit, ok: score >= need && (n <= 4 || near <= n * 0.3) && (hit[n - 1] || (n > 4 && hit[n - 2])) };
+  // 8 個字以上才容許錯，大約 8 錯 1；口音差一點的字最多一成五（至少容許 1 個），也一定要唸到句尾
+  const need = 0.87;
+  return { score, hit, ok: score >= need && near <= Math.max(1, n * 0.15) && (hit[n - 1] || (n > 4 && hit[n - 2])) };
 }
 const bbTarget = q => q.z
   ? [...q.w].map((c, i) => ({ c, s: [bbBare(q.z[i])] }))
@@ -3679,7 +3680,7 @@ registerGame({
     function startRec(onReady) {
       stopRec();
       const r = rec = new BB_SR();
-      r.lang = 'zh-TW'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
+      r.lang = 'zh-TW'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1; // 多個候選猜中一個就過會太鬆
       live = []; pre = []; base = 0; skip = 0; recStart = performance.now();
       r.onstart = () => {
         ready = true;
@@ -3738,7 +3739,7 @@ registerGame({
       $('#bb-pass', root).classList.add('ghost');
       $('#bb-heard', root).textContent = said ? `聽到：${said.slice(-24)}` : '🎤 正在聽…';
       root.querySelectorAll('.bb-word i').forEach((el, i) => el.classList.toggle('on', !!best.hit[i]));
-      if (best.ok) pass();
+      if (best.ok) { const w = q.w; pass(); $('#bb-last', root).textContent = `上一題「${w}」聽到：${said.slice(-24)}`; }
     }
     // 麥克風不能用就改手動，遊戲不中斷；沒權限才整個關掉聲控，其他狀況下一局再試
     function micFail(why, fatal) {
@@ -3793,6 +3794,7 @@ registerGame({
           <div class="bb-word" id="bb-word"></div>
           <div class="bb-zy" id="bb-zy"></div>
           <p class="bb-heard" id="bb-heard"></p>
+          <p class="hint bb-last" id="bb-last"></p>
           <button class="btn big" id="bb-pass"></button>
         </div>`;
       // 剛換人的瞬間按到不算，免得連跳兩個人
@@ -3822,7 +3824,7 @@ registerGame({
     }
     function pass() {
       if (phase !== 'run') return;
-      passes++; nextTurn();
+      passes++; nextTurn(); $('#bb-last', root).textContent = '';
       buzz(40); beep(880, 0.09, 'triangle', 0.1);
       // 剛接到就爆不公平：至少留幾秒，但每次越留越短
       const now = performance.now();
